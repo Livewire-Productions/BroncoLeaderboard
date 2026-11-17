@@ -159,7 +159,11 @@ function serveFile(res, dir, pathname) {
 }
 
 if (import.meta.main) {
-  const server = await start({ port: Number(process.env.PORT) || 8080 });
+  const server = await start({ port: Number(process.env.PORT) || 8080 }).catch(err => {
+    if (err.code !== "EADDRINUSE") throw err;
+    console.error(`Port ${err.port} is already in use. Is the server already running? Set PORT to use another port.`);
+    process.exit(1);
+  });
   const { port } = server.address();
   const lan = Object.values(os.networkInterfaces()).flat()
     .filter(a => a.family === "IPv4" && !a.internal).map(a => `http://${a.address}:${port}`);
