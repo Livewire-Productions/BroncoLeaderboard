@@ -7,10 +7,12 @@ A local, offline timing Leaderboard for the bucking bronco at a LiveWire event.
 
 ## Run
 
-Needs Node 24+. Start the server from PowerShell:
+Needs Node 24+.
+
+1. Put the staff PIN in a `.env` file in this folder, on a line of its own: `STAFF_PIN=<your PIN>`. Git ignores this file, so the PIN never gets committed. Without it, the staff page stays disabled.
+2. Start the server with:
 
 ```powershell
-$env:STAFF_PIN = "1234"   # pick your own; without it the staff page stays disabled
 npm start
 ```
 
