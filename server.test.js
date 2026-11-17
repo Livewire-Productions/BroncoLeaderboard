@@ -40,6 +40,7 @@ test("ranks Entries, ignores a retried save, and keeps them across a restart", a
     assert.deepEqual(board.top.map(e => e.name),
       ["RIDER 11", "LATE TIE", "RIDER 10", "RIDER 9", "RIDER 8", "RIDER 7", "RIDER 6", "RIDER 5", "RIDER 4", "RIDER 3"]);
     assert.deepEqual(board.top.map(e => e.position), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    assert.equal(board.latestId, id(99)); // the retry didn't count as a new save
   });
   await withServer(dir, async base => {
     const board = await getBoard(base);
@@ -89,6 +90,7 @@ test("pushes the board to listening Leaderboards", async () => {
 test("serves files from public/ but nothing outside it", async () => {
   await withServer(tempDir(), async base => {
     assert.equal((await fetch(`${base}/staff.html`)).status, 200);
+    assert.match(await (await fetch(`${base}/`)).text(), /Leaderboard/); // / serves index.html
     assert.equal((await fetch(`${base}/..%2Fserver.js`)).status, 404);
     assert.equal((await fetch(`${base}/missing.html`)).status, 404);
   });

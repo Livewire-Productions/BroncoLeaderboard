@@ -1,0 +1,9 @@
+/* Touch-safety for the kiosk screens: see wayfinder/02-screen-lockdown.md */
+html, body {
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bronco Plinth</title>
+<link rel="stylesheet" href="kiosk.css">
+<style>
+  /* SKELETON: the working flow only. The look comes from wayfinder/05-plinth-look-and-flow.md */
+  body { margin: 0; height: 100dvh; display: grid; background: #223942; color: #fff; font: 600 clamp(16px, 2.8vmin, 30px)/1.2 system-ui, sans-serif; }
+  section { display: none; flex-direction: column; align-items: center; justify-content: center; gap: 2vmin; padding: 3vmin; text-align: center; }
+  body[data-screen="ready"] #ready, body[data-screen="riding"] #riding, body[data-screen="naming"] #naming,
+  body[data-screen="saving"] #saving, body[data-screen="placed"] #placed { display: flex; }
+  h1, p { margin: 0; }
+  button { font: inherit; border: 0; border-radius: 1.6vmin; background: #00f0fa; color: #0b1a1f; cursor: pointer; }
+  button:disabled { opacity: .35; }
+  .big { width: min(62vmin, 86vw); aspect-ratio: 1; border-radius: 50%; font-size: 11vmin; }
+  #stop { background: #ff4d4d; color: #fff; }
+  .small { padding: 2vmin 4vmin; background: transparent; color: #fff; border: 2px solid rgba(255,255,255,.5); }
+  .clock { font-size: 14vmin; font-variant-numeric: tabular-nums; }
+  .name { min-width: 60vmin; min-height: 1.25em; font-size: 7vmin; letter-spacing: .08em; border-bottom: .5vmin solid #00f0fa; }
+  .hint { opacity: .7; }
+  .err { color: #ffd27a; }
+  .err:empty { display: none; }
+  #naming .clock { font-size: 8vmin; } /* small enough that the keyboard fits a landscape tablet */
+  .keys { display: grid; grid-template-columns: repeat(10, 1fr); gap: 1.2vmin; width: min(100%, 110vmin); }
+  .keys button { padding: 2vmin 0; font-size: 4.2vmin; }
+  .keys .space { grid-column: span 3; }
+  .actions { display: flex; gap: 3vmin; }
+  #save { padding: 2.4vmin 10vmin; font-size: 5vmin; }
+  .placed { font-size: 9vmin; color: #00f0fa; }
+</style>
+</head>
+<body data-screen="ready">
+  <section id="ready">
+    <h1>BUCKIN' BRONCO</h1>
+    <button id="start" class="big">START</button>
+    <p class="hint">Tap START as the ride begins</p>
+  </section>
+
+  <section id="riding">
+    <div id="clock" class="clock">0.00</div>
+    <button id="stop" class="big">STOP</button>
+    <button id="cancel-ride" class="small">Cancel ride</button>
+  </section>
+
+  <section id="naming">
+    <div id="ride-time" class="clock"></div>
+    <p>Enter the rider's name</p>
+    <div id="name" class="name"></div>
+    <p id="count" class="hint"></p>
+    <p id="err" class="err" role="alert"></p>
+    <div id="keys" class="keys"></div>
+    <div class="actions">
+      <button id="cancel-name" class="small">Cancel</button>
+      <button id="save">SAVE</button>
+    </div>
+  </section>
+
+  <section id="saving">
+    <p id="saving-msg">Saving…</p>
+  </section>
+
+  <section id="placed">
+    <p id="placed-name"></p>
+    <div id="placed-time" class="clock"></div>
+    <p id="placed-pos" class="placed"></p>
+    <button id="done" class="small">Next rider</button>
+  </section>
+
+<script src="kiosk.js"></script>
+<script type="module">
+  import { createPlinth, formatTime, MAX_NAME } from "./plinth-machine.js";
+  const $ = id => document.getElementById(id);
+
+  async function save(entry) {
+    const res = await fetch("/api/entries", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(entry) });
+    if (res.status >= 400 && res.status < 500) throw Object.assign(new Error(`rejected (${res.status})`), { rejected: true });
+    if (!res.ok) throw new Error(`server error (${res.status})`); // 5xx: worth retrying
+    return res.json();
+  }
+
+  const plinth = createPlinth({ save, onChange: render });
+
+  function render(s) {
+    document.body.dataset.screen = s.screen;
+    if (s.screen === "riding") requestAnimationFrame(tick);
+    if (s.screen === "naming") {
+      $("ride-time").textContent = formatTime(s.hundredths) + "s";
+      $("name").textContent = s.name;
+      $("count").textContent = `${s.name.length} / ${MAX_NAME}`;
+      $("err").textContent = s.error ?? "";
+      $("save").disabled = !s.name.trim();
+    }
+    if (s.screen === "saving") $("saving-msg").textContent = s.retrying ? "Can't reach the server, retrying…" : "Saving…";
+    if (s.screen === "placed") {
+      $("placed-name").textContent = s.name;
+      $("placed-time").textContent = formatTime(s.hundredths) + "s";
+      $("placed-pos").textContent = `You placed #${s.position}`;
+    }
+  }
+  function tick() {
+    const s = plinth.state;
+    if (s.screen !== "riding") return;
+    $("clock").textContent = formatTime(Math.floor((performance.now() - s.startedAt) / 10));
+    requestAnimationFrame(tick);
+  }
+
+  // The on-screen keyboard: QWERTY rows, backspace after row 3, a wide space after row 4.
+  for (const [row, extra] of [["1234567890"], ["QWERTYUIOP"], ["ASDFGHJKL", ["BACK", "⌫"]], ["ZXCVBNM", [" ", "SPACE"]]]) {
+    for (const [key, label] of [...[...row].map(k => [k, k]), ...(extra ? [extra] : [])]) {
+      const b = document.createElement("button");
+      b.textContent = label;
+      if (key === " ") b.className = "space";
+      if (key === "BACK") b.setAttribute("aria-label", "Backspace");
+      b.addEventListener("pointerdown", () => plinth.key(key));
+      $("keys").append(b);
+    }
+  }
+
+  // pointerdown, not click: START/STOP register on touch, not on release.
+  $("start").addEventListener("pointerdown", () => plinth.start());
+  $("stop").addEventListener("pointerdown", () => plinth.stop());
+  $("cancel-ride").addEventListener("click", () => plinth.cancel());
+  $("cancel-name").addEventListener("click", () => plinth.cancel());
+  $("save").addEventListener("click", () => plinth.submit());
+  $("done").addEventListener("click", () => plinth.done());
+
+  // A physical keyboard also works while naming, which is handy when testing on a laptop.
+  addEventListener("keydown", e => {
+    if (plinth.state.screen !== "naming") return;
+    if (e.key === "Backspace") plinth.key("BACK");
+    else if (e.key === "Enter") plinth.submit();
+    else if (e.key.length === 1) plinth.key(e.key.toUpperCase());
+  });
+
+  render(plinth.state);
+</script>
+</body>
+</html>

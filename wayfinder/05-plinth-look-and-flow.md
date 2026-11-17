@@ -10,6 +10,8 @@ blocked_by: [4]
 
 ## Question
 
+The working flow already exists, unstyled: see [Build the working Plinth flow, unstyled](08-plinth-skeleton.md). This prototype restyles its screens and may still change the flow.
+
 Decide the screens a Timekeeper and Rider walk through:
 
 1. **Ready**

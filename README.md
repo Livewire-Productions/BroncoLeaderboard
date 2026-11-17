@@ -14,8 +14,16 @@ $env:STAFF_PIN = "1234"   # pick your own; without it the staff page stays disab
 npm start
 ```
 
-- The staff page is at <http://localhost:8080/staff.html>.
-- The Leaderboard and Plinth pages aren't built yet; see the map.
+Then open <http://localhost:8080/>. Its links lead to:
+
+| Page | Address | Notes |
+|---|---|---|
+| Leaderboard | `/leaderboard.html` | Live top 10 |
+| Plinth | `/plinth.html` | Time a Ride, enter a name |
+| Staff | `/staff.html` | Delete Entries, reset the board |
+
+- The pages work but are unstyled; the look is waiting on the design pick (see the map).
+- A tablet on the same network uses the network address the server prints at start.
 - Entries are saved in `data/entries.json`, and reset backups are written next to it.
 
 ## Test

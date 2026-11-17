@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bronco Leaderboard</title>
+<link rel="stylesheet" href="kiosk.css">
+<style>
+  /* SKELETON: live data only. The look comes from wayfinder/04-leaderboard-look.md */
+  body { margin: 0; min-height: 100dvh; box-sizing: border-box; padding: 4vmin; display: flex; flex-direction: column; align-items: center;
+    background: #223942; color: #fff; font: 600 clamp(16px, 3vmin, 40px)/1.2 system-ui, sans-serif; overflow: hidden; }
+  h1 { margin: 0 0 3vmin; font-size: 1.8em; letter-spacing: .06em; text-align: center; }
+  ol { list-style: none; margin: 0; padding: 0; width: min(100%, 120vmin); display: flex; flex-direction: column; gap: 1.2vmin; }
+  li { display: grid; grid-template-columns: 2.6em 1fr auto; align-items: center; gap: 1em; padding: 1.4vmin 2.4vmin; border-radius: 1vmin; background: rgba(0,0,0,.25); }
+  li:nth-child(-n+3) { font-size: 1.3em; }
+  li.empty { display: block; text-align: center; opacity: .7; }
+  .pos { color: #00f0fa; }
+  .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tm { font-variant-numeric: tabular-nums; }
+  @keyframes glow { 50% { box-shadow: 0 0 3vmin .6vmin rgba(0,240,250,.8); } }
+  li.new { outline: .4vmin solid #00f0fa; animation: glow 1.6s ease-in-out infinite; }
+  #status { position: fixed; right: 2vmin; bottom: 1.5vmin; font-size: .6em; opacity: .7; }
+</style>
+</head>
+<body>
+  <h1>BUCKIN' BRONCO LEADERBOARD</h1>
+  <ol id="board"></ol>
+  <p id="status" role="status"></p>
+<script src="kiosk.js"></script>
+<script>
+  const HIGHLIGHT_MS = 15_000; // how long a just-saved Entry stays marked
+  const $ = id => document.getElementById(id);
+  let board = { top: [] }, seenLatest, highlightId = null, highlightTimer;
+
+  function render() {
+    $("board").replaceChildren(...(board.top.length ? board.top.map(e => {
+      const li = document.createElement("li");
+      if (e.id === highlightId) li.className = "new";
+      for (const [cls, text] of [["pos", e.position], ["nm", e.name], ["tm", (e.hundredths / 100).toFixed(2) + "s"]]) {
+        const span = document.createElement("span");
+        span.className = cls;
+        span.textContent = text;
+        li.append(span);
+      }
+      return li;
+    }) : [Object.assign(document.createElement("li"), { className: "empty", textContent: "No rides yet. Be the first!" })]));
+  }
+
+  // EventSource reconnects by itself and the server re-sends the whole board on connect.
+  const events = new EventSource("/api/events");
+  events.onopen = () => { $("status").textContent = ""; };
+  events.onerror = () => { $("status").textContent = "Reconnecting to the server…"; };
+  events.onmessage = e => {
+    board = JSON.parse(e.data);
+    // Mark an Entry saved since this page started listening (not whatever was latest when it loaded).
+    if (seenLatest !== undefined && board.latestId && board.latestId !== seenLatest) {
+      highlightId = board.latestId;
+      clearTimeout(highlightTimer);
+      highlightTimer = setTimeout(() => { highlightId = null; render(); }, HIGHLIGHT_MS);
+    }
+    seenLatest = board.latestId;
+    render();
+  };
+  render();
+</script>
+</body>
+</html>

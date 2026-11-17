@@ -51,11 +51,13 @@ Both pages running offline on the event machine and ready for a dry run at the v
 - [How do we lock each screen into its page, fullscreen and touch-safe?](02-screen-lockdown.md): each platform needs some device settings plus shared page CSS/JS. On Windows, two Edge kiosk windows with separate data dirs open at login. iPad uses Home Screen plus Guided Access; Android uses an installed app plus App pinning. The PC opens both pages via `localhost`, since Wake Lock and `randomUUID` don't work over a LAN IP. Nothing is verified on hardware yet.
 - [Build the local server that stores and ranks Entries](06-server.md): `server.js` uses Node 24 with no dependencies and saves Entries to `data/entries.json`. The Plinth posts finished Entries to `POST /api/entries`, retried by `id`. Leaderboards get the top 10 from `GET /api/board` and live updates from `GET /api/events`. The server serves `public/` and is tested.
 - [Build the staff page](07-staff-page.md): `/staff.html` takes a PIN from `STAFF_PIN`, lets staff delete Entries, and resets the board after writing a backup to `data/`. 5 wrong PINs within a minute lock it.
+- [Build the working Plinth flow, unstyled](08-plinth-skeleton.md): `/plinth.html` runs Ready → Riding → Naming → Saving → Placed. The flow logic lives in `plinth-machine.js` and is tested. Rides are debounced, a Ride left unnamed for 60 s is discarded, and saves retry with the same `id` until they get through.
+- [Build a bare Leaderboard page wired to live updates](09-leaderboard-skeleton.md): `/leaderboard.html` shows the top 10 live over SSE. It marks the newest Entry using the board's `latestId` and reconnects by itself.
 
 ## Not yet specified
 
-- **Building the Leaderboard page:** graduates once [What should the Leaderboard and its Position cards look like?](04-leaderboard-look.md) settles the look and [Pull reusable art layers out of the chosen design](03-art-layers.md) settles the reflow.
-- **Building the Plinth page:** graduates once [How should the Plinth look and flow?](05-plinth-look-and-flow.md) settles the screens.
+- **Theming the Leaderboard page:** applies the chosen design to the bare page. Graduates once [What should the Leaderboard and its Position cards look like?](04-leaderboard-look.md) settles the look and [Pull reusable art layers out of the chosen design](03-art-layers.md) settles the reflow.
+- **Theming the Plinth page:** applies the chosen look to the working flow. Graduates once [How should the Plinth look and flow?](05-plinth-look-and-flow.md) settles the screens.
 - **Event-machine setup:** booting straight into both pages on the right screens, keeping the screens awake, and a dry-run checklist. The recipe is in [How do we lock each screen into its page, fullscreen and touch-safe?](02-screen-lockdown.md). This graduates once the pages exist; the build will include a hardware check of that ticket's "Verify on hardware" list.
 - **The tablet route, if chosen:** which device, and how it finds the server on the network (address shown on the PC, a QR code, or something else).
 

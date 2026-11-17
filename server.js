@@ -30,6 +30,7 @@ export function start({
   let entries = rank(fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : []);
   const listeners = new Set();
   let wrongPins = [];
+  let latestId = null; // the most recently saved Entry, so Leaderboards can mark it
 
   const checkPin = req => {
     if (!staffPin) throw httpError(503, "staff PIN not set: start the server with STAFF_PIN");
@@ -48,7 +49,7 @@ export function start({
     fs.writeFileSync(file + ".tmp", JSON.stringify(list, null, 1), { flush: true });
     fs.renameSync(file + ".tmp", file);
   };
-  const board = () => ({ top: entries.slice(0, 10).map((e, i) => ({ ...e, position: i + 1 })), total: entries.length });
+  const board = () => ({ top: entries.slice(0, 10).map((e, i) => ({ ...e, position: i + 1 })), total: entries.length, latestId });
   const broadcast = () => {
     const msg = `data: ${JSON.stringify(board())}\n\n`;
     for (const res of listeners) res.write(msg);
@@ -85,6 +86,7 @@ export function start({
         const created = !entry;
         if (created) {
           entry = { id: body.id, name, hundredths: body.hundredths, savedAt: Date.now() };
+          latestId = entry.id;
           commit(rank([...entries, entry]));
         }
         return send(res, created ? 201 : 200, { entry, position: entries.indexOf(entry) + 1 });
@@ -146,7 +148,8 @@ function readJson(req) {
 
 function serveFile(res, dir, pathname) {
   let file;
-  try { file = path.join(dir, decodeURIComponent(pathname)); } catch { return send(res, 400, { error: "bad path" }); }
+  try { file = path.join(dir, decodeURIComponent(pathname.endsWith("/") ? pathname + "index.html" : pathname)); }
+  catch { return send(res, 400, { error: "bad path" }); }
   if (!file.startsWith(dir + path.sep)) return send(res, 404, { error: "not found" }); // blocks ../ escapes
   fs.readFile(file, (err, data) => {
     if (err) return send(res, 404, { error: "not found" });
