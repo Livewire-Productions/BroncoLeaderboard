@@ -1,0 +1,66 @@
+---
+id: map
+title: Buckin' Bronco Leaderboard
+labels: [wayfinder:map]
+status: open
+---
+
+## Destination
+
+Both pages running offline on the event machine and ready for a dry run at the venue. The Leaderboard shows the top 10 Entries in the Buckin' Bronco art. On the touch Plinth, a Timekeeper times a Ride and then the name is entered. A PIN-protected staff page completes the set.
+
+## Notes
+
+- **Domain:** event tech for one LiveWire event (Cowboy Christmas). [GLOSSARY.md](../GLOSSARY.md) holds the vocabulary; use its terms.
+- **This map carries the build.** Once a look or flow is decided, its build ticket graduates and is worked inside the map. The map doesn't stop at a spec.
+- **Tracker (local markdown):**
+  - Each ticket is a file in this folder. Its frontmatter carries `title`, `labels`, `status`, `assignee` and `blocked_by` (ticket ids).
+  - To claim a ticket, set `assignee` first.
+  - The frontier is every ticket with `status: open`, an empty `assignee`, and every `blocked_by` ticket closed.
+  - To resolve a ticket, append `## Resolution`, set `status: closed`, and add a line to Decisions so far.
+- **Design pack:** `DesignReference/` (gitignored, about 330 MB).
+  - Eight portrait 1080×1920 Illustrator SVGs with named layers, plus JPEG renders.
+  - Fonts: Rye and Sancreek for titles, Rozanova HUM for the spaced "LEADERBOARD" line.
+  - Colours: cyan `#00f0fa`, navy `#223942`, white.
+  - The Plinth and Position cards take their look from this pack.
+- **Skills:**
+  - Prototype tickets call `prototype`.
+  - Grilling calls `grilling` and `domain-modeling`.
+  - Build tickets stay lean: the smallest complete change, no speculative options.
+- **Settled while charting:**
+  - Any audience member can be the Timekeeper and tap START/STOP on the Plinth. It runs on the honour system, with no anti-cheat.
+  - The longest Ride wins, timed in seconds to hundredths. On a tie, the earlier Ride ranks higher. Every Ride is its own Entry.
+  - The Leaderboard shows the top 10, with the top 3 Position cards larger. The Plinth tells off-board Riders their Position.
+  - The Leaderboard changes only when an Entry is saved; there's no live clock.
+  - Names are typed on a themed on-screen keyboard: A–Z, 0–9, space and backspace, max 12 characters, uppercase. Cancel or 60 s of no input discards the Ride.
+  - A small Cancel button shows during a Ride. There's no time cap.
+  - Timing runs on the Plinth device. Only the finished, named Entry goes to the server, retried until it's saved.
+  - One PC (probably this laptop) serves everything. The Plinth may instead be a tablet (iPad or Android, not yet known) on the team's own Wi-Fi. Everything works offline, with fonts and art bundled.
+  - Both pages adapt to any screen size and orientation. Backgrounds are rebuilt from art layers, not stretched from a 9:16 image.
+  - The staff page has lower priority: a PIN, a delete button per Entry, and a board reset that makes a backup first.
+  - Stack default (proposed by the agent; override if wanted):
+    - Node (v24 on this machine) with no framework
+    - Entries stored in a JSON file on disk
+    - Leaderboard updates via server-sent events
+
+## Decisions so far
+
+<!-- the index: one line per closed ticket, enough to judge relevance, then zoom the link for the detail the ticket holds -->
+
+## Not yet specified
+
+- **Building the Leaderboard page:** graduates once [What should the Leaderboard and its Position cards look like?](04-leaderboard-look.md) settles the look.
+- **Building the Plinth page:** graduates once [How should the Plinth look and flow?](05-plinth-look-and-flow.md) settles the screens.
+- **Event-machine setup:** booting straight into both pages on the right screens, keeping the screens awake, and a dry-run checklist. Graduates once the lockdown research lands and the pages exist.
+- **How a new Entry arrives on the Leaderboard** (highlight, animation): may fold into the Leaderboard prototype.
+- **The tablet route, if chosen:** which device, and how it finds the server on the network (address shown on the PC, a QR code, or something else).
+
+## Out of scope
+
+- **A re-skinnable theme for future events.** It's built for this event only; a later event copies and edits.
+- **Integration with the bronco machine's controller.** Timing is manual on the Plinth.
+- **Contact details for prize winners.** Riders give a name only, which avoids collecting personal data.
+- **Exporting results.**
+- **A live running clock on the Leaderboard.** Nobody asked for it; it's a fresh decision if it's wanted later.
+- **Anti-cheat or time verification.** It's an honour system.
+- **Network provisioning.** The team runs its own Wi-Fi.
