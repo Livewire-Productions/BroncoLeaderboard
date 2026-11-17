@@ -1,0 +1,182 @@
+<!doctype html>
+<!-- PROTOTYPE (throwaway): one example Leaderboard per reference design, switchable via ?variant=1..8.
+     Fake Entries, no server. Add &bare to hide the switcher (used for the PNG renders). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTOTYPE – Leaderboard designs</title>
+<style>
+@font-face { font-family: "Rozanova HUM"; font-weight: 900; src: url("../../RozanovaHUM/RozanovaHUM-Black.otf"); }
+@font-face { font-family: "DM Sans"; font-weight: 400; src: url("../../DM%20Sans/DMSans-Regular.ttf"); }
+
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; transform: translate(-50%, -50%);
+  background: center / cover no-repeat; font-family: "Rozanova HUM", sans-serif; font-weight: 900; color: #fff; }
+.fd { font-family: "DM Sans", sans-serif; font-weight: 400; }
+.nmw { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tm { white-space: nowrap; }
+.tm small { font-size: .45em; margin-left: .12em; }
+.newtag { flex: none; font-size: 18px; letter-spacing: .2em; background: #00f0fa; color: #0b1a1f; padding: 5px 10px 4px; border-radius: 4px; }
+@keyframes glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(0,240,250,0); } 50% { box-shadow: 0 0 44px 8px rgba(0,240,250,.8); } }
+.new { animation: glow 1.6s ease-in-out infinite; }
+.bare .new { animation: none; box-shadow: 0 0 44px 8px rgba(0,240,250,.8); } /* still renders show the glow at its peak */
+
+/* 1 – Stitched tags: navy cards with dashed stitching, echoing the dashed frame */
+.v1 .list { position: absolute; left: 80px; right: 80px; top: 335px; display: flex; flex-direction: column; gap: 14px; }
+.v1 .card { display: grid; grid-template-columns: 100px 1fr auto; align-items: center; gap: 18px; height: 94px; padding: 0 38px 0 24px;
+  background: rgba(34,57,66,.95); border-radius: 14px; outline: 2px dashed rgba(255,255,255,.75); outline-offset: -9px; }
+.v1 .pos { font-size: 48px; text-align: center; }
+.v1 .nmw { font-size: 40px; } .v1 .tm { font-size: 46px; }
+.v1 .top { height: 150px; grid-template-columns: 130px 1fr auto; }
+.v1 .top .pos { font-size: 88px; color: #00f0fa; }
+.v1 .top .nmw { font-size: 52px; } .v1 .top .tm { font-size: 64px; }
+
+/* 2 – Dotted ledger: no boxes, rows ruled with paisley-dot lines inside the bandana frame */
+.v2 .list { position: absolute; left: 262px; right: 262px; top: 385px; }
+.v2 .row { display: grid; grid-template-columns: 58px 1fr auto; align-items: center; gap: 14px; height: 76px; border-bottom: 3px dotted #63777e; }
+.v2 .pos { font-size: 30px; color: #93a6ac; }
+.v2 .nmw { font-size: 30px; } .v2 .tm { font-size: 34px; }
+.v2 .top { grid-template-columns: 80px 1fr; height: auto; padding: 18px 0 14px; line-height: 1.1; }
+.v2 .top .pos { font-size: 72px; color: #fff; }
+.v2 .stack { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.v2 .ord { font-size: 18px; letter-spacing: .35em; color: #93a6ac; }
+.v2 .top .nmw { font-size: 40px; } .v2 .top .tm { font-size: 40px; color: #c9d6d9; }
+
+/* 3 – Podium + list: top 3 as a podium, the rest as solid cards over the busy icon grid */
+.v3 .podium { position: absolute; left: 70px; right: 70px; top: 330px; height: 380px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; align-items: end; }
+.v3 .pod, .v3 .row { background: #1b2f36; border: 3px solid #2a9097; color: #fff; }
+.v3 .pod { border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px 14px; min-width: 0; }
+.v3 .p1 { height: 380px; } .v3 .p2 { height: 320px; } .v3 .p3 { height: 285px; }
+.v3 .badge { width: 92px; height: 92px; border-radius: 50%; background: #00f0fa; color: #10262d; display: grid; place-items: center; font-size: 52px; }
+.v3 .p1 .badge { width: 124px; height: 124px; font-size: 72px; }
+.v3 .pod .nmw { font-size: 27px; max-width: 100%; justify-content: center; } .v3 .pod .tm { font-size: 50px; color: #00f0fa; }
+.v3 .list { position: absolute; left: 70px; right: 70px; top: 745px; display: flex; flex-direction: column; gap: 14px; }
+.v3 .row { display: grid; grid-template-columns: 84px 1fr auto; align-items: center; gap: 16px; height: 96px; padding: 0 32px 0 14px; border-radius: 14px; }
+.v3 .row .pos { font-size: 44px; text-align: center; color: #00f0fa; }
+.v3 .row .nmw { font-size: 38px; } .v3 .row .tm { font-size: 42px; }
+
+/* 4 – Scoreboard panel: one framed table, #1 row lit up in cyan */
+.v4 .panel { position: absolute; left: 100px; right: 100px; top: 340px; padding: 22px 30px 26px; background: rgba(9,18,22,.86); border: 2px solid rgba(0,240,250,.55); border-radius: 8px; }
+.v4 .hd { display: grid; grid-template-columns: 100px 1fr auto; padding: 0 20px 14px; font-size: 20px; letter-spacing: .35em; color: #7f8d92; border-bottom: 2px solid rgba(0,240,250,.55); }
+.v4 .row { display: grid; grid-template-columns: 100px 1fr auto; align-items: center; height: 100px; padding: 0 20px; border-bottom: 2px dashed rgba(255,255,255,.2); }
+.v4 .row:last-child { border-bottom: 0; }
+.v4 .pos { font-size: 44px; color: #7f8d92; } .v4 .nmw { font-size: 40px; } .v4 .tm { font-size: 44px; color: #00f0fa; }
+.v4 .r1 { height: 132px; margin: 14px 0; background: #00f0fa; color: #0b1a1f; border: 0; border-radius: 6px; }
+.v4 .r1 .pos, .v4 .r1 .tm { color: #0b1a1f; }
+.v4 .r1 .pos { font-size: 66px; } .v4 .r1 .nmw { font-size: 54px; } .v4 .r1 .tm { font-size: 62px; }
+.v4 .r2, .v4 .r3 { height: 114px; }
+.v4 .r2 .pos, .v4 .r3 .pos { color: #fff; font-size: 54px; } .v4 .r2 .nmw, .v4 .r3 .nmw { font-size: 46px; } .v4 .r2 .tm, .v4 .r3 .tm { font-size: 52px; }
+
+/* 5 – Sheriff stars: pill rows with the Position in a sheriff's star */
+.v5 .list { position: absolute; left: 90px; right: 80px; top: 335px; display: flex; flex-direction: column; gap: 16px; }
+.v5 .row { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 20px; height: 96px; margin-left: 52px; padding: 0 40px 0 72px;
+  background: rgba(0,28,28,.88); border: 3px solid #17a3a3; border-radius: 999px; }
+.v5 .star { position: absolute; left: -52px; top: 50%; width: 104px; height: 104px; transform: translateY(-50%); display: grid; place-items: center;
+  background: #127c7c; font-size: 30px; clip-path: polygon(50% 0, 64.43% 25%, 93.3% 25%, 78.87% 50%, 93.3% 75%, 64.43% 75%, 50% 100%, 35.57% 75%, 6.7% 75%, 21.13% 50%, 6.7% 25%, 35.57% 25%); }
+.v5 .nmw { font-size: 38px; } .v5 .tm { font-size: 44px; }
+.v5 .top { height: 140px; margin-left: 75px; padding-left: 100px; }
+.v5 .top .star { left: -75px; width: 150px; height: 150px; font-size: 46px; background: #00f0fa; color: #062626; }
+.v5 .top .nmw { font-size: 50px; } .v5 .top .tm { font-size: 60px; color: #00f0fa; }
+
+/* 6 – Paper tags: cream luggage tags, top 3 full width, the rest in a two-column grid */
+.v6 .tops { position: absolute; left: 80px; right: 80px; top: 335px; display: flex; flex-direction: column; gap: 18px; }
+.v6 .grid { position: absolute; left: 80px; right: 80px; top: 830px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.v6 .tag { position: relative; background: #efe8d8; color: #223942; border-radius: 8px; box-shadow: 0 8px 18px rgba(0,0,0,.4); }
+.v6 .tag::before { content: ""; position: absolute; left: 22px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; background: #0b3c3e; box-shadow: inset 0 2px 3px rgba(0,0,0,.6); }
+.v6 .tag:nth-child(odd) { transform: rotate(-.7deg); } .v6 .tag:nth-child(even) { transform: rotate(.6deg); }
+.v6 .top { display: grid; grid-template-columns: 100px 1fr auto; align-items: center; gap: 18px; height: 140px; padding: 0 40px 0 64px; }
+.v6 .top .pos { font-size: 76px; color: #0f6b6e; } .v6 .top .nmw { font-size: 50px; } .v6 .top .tm { font-size: 60px; }
+.v6 .small { height: 160px; padding: 0 24px 0 62px; display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr 1fr; column-gap: 16px; }
+.v6 .small .pos { grid-row: 1 / 3; align-self: center; font-size: 56px; color: #0f6b6e; }
+.v6 .small .nmw { align-self: end; font-size: 30px; } .v6 .small .tm { align-self: start; font-size: 44px; }
+
+/* 7 – Champion spotlight: #1 huge and centred, #2–#3 side by side, then a compact list */
+.v7 .hero { position: absolute; left: 220px; right: 220px; top: 355px; text-align: center; }
+.v7 .ord { font-size: 20px; letter-spacing: .4em; color: #9aa5a9; }
+.v7 .hero .nmw, .v7 .duo .nmw { justify-content: center; }
+.v7 .hero .nmw { font-size: 56px; margin-top: 6px; } .v7 .hero .tm { display: block; font-size: 112px; line-height: 1.05; color: #00f0fa; }
+.v7 .duo { position: absolute; left: 255px; right: 255px; top: 640px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; text-align: center; }
+.v7 .duo > div { min-width: 0; }
+.v7 .duo .nmw { font-size: 26px; margin-top: 4px; } .v7 .duo .tm { display: block; font-size: 50px; color: #00f0fa; }
+.v7 .list { position: absolute; left: 262px; right: 262px; top: 845px; }
+.v7 .row { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 14px; height: 84px; padding: 0 12px; background: rgba(0,0,0,.6); border-bottom: 1px solid rgba(255,255,255,.14); }
+.v7 .row .pos { font-size: 30px; color: #00f0fa; } .v7 .row .nmw { font-size: 28px; } .v7 .row .tm { font-size: 32px; }
+
+/* 8 – Chevron tabs: black cards with cyan stitching and an arrow tab for the Position */
+.v8 .list { position: absolute; left: 80px; right: 80px; top: 335px; display: flex; flex-direction: column; gap: 14px; }
+.v8 .card { display: grid; grid-template-columns: 120px 1fr auto; align-items: center; height: 96px; background: rgba(0,0,0,.93); border: 2px dashed #00e5ef; border-radius: 10px; overflow: hidden; }
+.v8 .tab { height: 100%; display: grid; place-items: center; padding-right: 14px; background: #00e5ef; color: #000; font-size: 44px; clip-path: polygon(0 0, 78% 0, 100% 50%, 78% 100%, 0 100%); }
+.v8 .nmw { font-size: 38px; padding-left: 22px; } .v8 .tm { font-size: 44px; color: #00e5ef; padding-right: 32px; }
+.v8 .top { height: 150px; grid-template-columns: 170px 1fr auto; }
+.v8 .top .tab { font-size: 80px; } .v8 .top .nmw { font-size: 52px; } .v8 .top .tm { font-size: 64px; }
+
+/* prototype switcher – deliberately not part of the design */
+#bar { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+  background: #fff; color: #111; border-radius: 999px; box-shadow: 0 6px 24px rgba(0,0,0,.5); font: 600 14px/1 system-ui, sans-serif; z-index: 9; }
+#bar button { width: 34px; height: 34px; border: 0; border-radius: 50%; background: #111; color: #fff; font-size: 16px; cursor: pointer; }
+#bar span { min-width: 260px; text-align: center; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="bar"><button id="prev" aria-label="Previous design">&larr;</button><span id="label"></span><button id="next" aria-label="Next design">&rarr;</button></div>
+<script>
+const ENTRIES = [ // hundredths of a second, already ranked
+  { name: "WILD BILL 22", t: 4782 }, { name: "RODEO ROSIE", t: 4105 }, { name: "BIG JIM", t: 3867 },
+  { name: "SARAH M", t: 3310, isNew: true }, { name: "DANNY BOY", t: 2994 }, { name: "KATIE B", t: 2741 },
+  { name: "TEX", t: 2208 }, { name: "JESS AND TOM", t: 1973 }, { name: "HOWDY HANNAH", t: 1536 }, { name: "LUCKY LOU", t: 1202 },
+];
+const NAMES = ["Stitched tags", "Dotted ledger", "Podium + list", "Scoreboard panel", "Sheriff stars", "Paper tags", "Champion spotlight", "Chevron tabs"];
+const ORD = ["1ST", "2ND", "3RD"];
+
+const T = e => `<span class="tm">${(e.t / 100).toFixed(2)}<small class="fd">s</small></span>`;
+const N = e => `<span class="nmw"><span class="nm">${e.name}</span>${e.isNew ? '<span class="newtag fd">NEW</span>' : ""}</span>`;
+const C = (e, base) => base + (e.isNew ? " new" : "");
+const rows = (E, from, wrap) => E.slice(from).map((e, j) => wrap(e, from + j + 1)).join("");
+
+const RENDER = [
+  E => `<div class="list">${rows(E, 0, (e, p) => `<div class="${C(e, "card" + (p <= 3 ? " top" : ""))}"><span class="pos">${p}</span>${N(e)}${T(e)}</div>`)}</div>`,
+  E => `<div class="list">${rows(E, 0, (e, p) => p <= 3
+        ? `<div class="${C(e, "row top")}"><span class="pos">${p}</span><span class="stack"><span class="ord fd">${ORD[p - 1]}</span>${N(e)}${T(e)}</span></div>`
+        : `<div class="${C(e, "row")}"><span class="pos">${p}</span>${N(e)}${T(e)}</div>`)}</div>`,
+  E => `<div class="podium">${[2, 1, 3].map(p => `<div class="${C(E[p - 1], "pod p" + p)}"><span class="badge">${p}</span>${N(E[p - 1])}${T(E[p - 1])}</div>`).join("")}</div>
+        <div class="list">${rows(E, 3, (e, p) => `<div class="${C(e, "row")}"><span class="pos">${p}</span>${N(e)}${T(e)}</div>`)}</div>`,
+  E => `<div class="panel"><div class="hd fd"><span>POS</span><span>NAME</span><span>TIME</span></div>
+        ${rows(E, 0, (e, p) => `<div class="${C(e, "row r" + p)}"><span class="pos">${p}</span>${N(e)}${T(e)}</div>`)}</div>`,
+  E => `<div class="list">${rows(E, 0, (e, p) => `<div class="${C(e, "row" + (p <= 3 ? " top" : ""))}"><span class="star">${p}</span>${N(e)}${T(e)}</div>`)}</div>`,
+  E => `<div class="tops">${rows(E.slice(0, 3), 0, (e, p) => `<div class="${C(e, "tag top")}"><span class="pos">${p}</span>${N(e)}${T(e)}</div>`)}</div>
+        <div class="grid">${rows(E, 3, (e, p) => `<div class="${C(e, "tag small")}"><span class="pos">${p}</span>${N(e)}${T(e)}</div>`)}</div>`,
+  E => `<div class="hero"><div class="ord fd">CHAMPION</div>${N(E[0])}${T(E[0])}</div>
+        <div class="duo">${[2, 3].map(p => `<div class="${C(E[p - 1], "")}"><div class="ord fd">${ORD[p - 1]}</div>${N(E[p - 1])}${T(E[p - 1])}</div>`).join("")}</div>
+        <div class="list">${rows(E, 3, (e, p) => `<div class="${C(e, "row")}"><span class="pos">${p}</span>${N(e)}${T(e)}</div>`)}</div>`,
+  E => `<div class="list">${rows(E, 0, (e, p) => `<div class="${C(e, "card" + (p <= 3 ? " top" : ""))}"><span class="tab">${p}</span>${N(e)}${T(e)}</div>`)}</div>`,
+];
+
+const stage = document.getElementById("stage"), params = new URLSearchParams(location.search);
+let v = Math.min(8, Math.max(1, parseInt(params.get("variant"), 10) || 1));
+if (params.has("bare")) { document.getElementById("bar").remove(); document.body.classList.add("bare"); }
+
+function show(n) {
+  v = ((n - 1 + 8) % 8) + 1;
+  stage.className = "v" + v;
+  stage.style.backgroundImage = `url(backgrounds/design-${v}.jpg)`;
+  stage.innerHTML = RENDER[v - 1](ENTRIES);
+  const label = document.getElementById("label");
+  if (label) label.textContent = `PROTOTYPE · design ${v} / 8 · ${NAMES[v - 1]}`;
+  params.set("variant", v);
+  try { history.replaceState(null, "", "?" + params); } catch { /* file:// pages can't rewrite their URL in Chromium */ }
+}
+function fit() {
+  const s = Math.min(innerWidth / 1080, innerHeight / 1920);
+  stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+}
+document.getElementById("prev")?.addEventListener("click", () => show(v - 1));
+document.getElementById("next")?.addEventListener("click", () => show(v + 1));
+addEventListener("keydown", e => { if (e.key === "ArrowLeft") show(v - 1); if (e.key === "ArrowRight") show(v + 1); });
+addEventListener("resize", fit);
+fit(); show(v);
+</script>
+</body>
+</html>
