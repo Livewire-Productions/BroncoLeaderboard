@@ -1,2 +1,8 @@
 # ~330 MB of source art; derived web assets live in assets/
 DesignReference/
+# throwaway prototypes live on prototype/* branches, never on master
+prototype/
+# licensed font: never commit (team licence, local use only)
+RozanovaHUM/
+# live Entries and reset backups from the running server
+data/
