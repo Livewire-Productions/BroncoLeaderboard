@@ -33,7 +33,9 @@ test("ranks Entries, ignores a retried save, and keeps them across a restart", a
     // The Plinth retrying a save it already made: no duplicate, and it learns its Position outside the top 10.
     const retry = await post(base, { id: id(1), name: "RIDER 0", hundredths: 1000 });
     assert.equal(retry.status, 200);
-    assert.equal((await retry.json()).position, 13);
+    const placed = await retry.json();
+    assert.equal(placed.position, 13);
+    assert.equal(placed.total, 13); // the Plinth shows "out of N rides"
 
     const board = await getBoard(base);
     assert.equal(board.total, 13);
@@ -53,7 +55,7 @@ test("rejects Entries the Plinth could never send", async () => {
   await withServer(tempDir(), async base => {
     const ok = { id: id(1), name: "TEX", hundredths: 1234 };
     for (const bad of [
-      { ...ok, name: "tex" }, { ...ok, name: "THIRTEEN CHAR" }, { ...ok, name: "   " }, { ...ok, name: "TEX!" },
+      { ...ok, name: "tex" }, { ...ok, name: "ELEVEN CHAR" }, { ...ok, name: "   " }, { ...ok, name: "TEX!" },
       { ...ok, hundredths: 0 }, { ...ok, hundredths: 12.5 }, { ...ok, hundredths: "1234" },
       { ...ok, id: "abc" }, "not json", "null", "x".repeat(2000),
     ]) {

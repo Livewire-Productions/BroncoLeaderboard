@@ -1,5 +1,8 @@
 /* Touch-safety for the kiosk screens: see wayfinder/02-screen-lockdown.md */
 html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
   touch-action: none;
   overscroll-behavior: none;
   -webkit-user-select: none;

@@ -32,9 +32,9 @@ _Avoid_: Place, rank number, score
 The big display showing the top 10 Entries.
 _Avoid_: Scoreboard, board, display
 
-**Position card**:
-One Entry's panel on the Leaderboard, showing its Position, name and time.
-_Avoid_: Row, tile, slot
+**Plank**:
+The wooden board on the Leaderboard for one Position. It carries that Position's sheriff star and number, and the name and time of the Entry holding it.
+_Avoid_: Position card, row, tile, slot
 
 **Plinth**:
 The touch screen station where the Timekeeper times a Ride and the name is entered.

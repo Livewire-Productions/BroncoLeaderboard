@@ -1,0 +1,32 @@
+/* The approved look (25 Nov), shared by the Leaderboard and the Plinth. */
+
+:root {
+  /* Background: "brown" is the approved default. Swap to art/background-white.jpg to see the white-chalk version. */
+  --background: url("art/background-brown.jpg");
+
+  --ink: #23160f;        /* title, outlines */
+  --name: #f7e7d7;       /* names on the planks */
+  --time: #fbce83;       /* times on the planks */
+  --parchment: #e7b57c;  /* fills any space around the artwork on screens that aren't 9:16 */
+  --glow: 251, 206, 131; /* a new Entry's plank glows in the time colour */
+}
+
+@font-face { font-family: "Rozanova HUM"; font-weight: 400; src: url("fonts/RozanovaHUM-Regular.otf"); }
+@font-face { font-family: "Rozanova HUM"; font-weight: 700; src: url("fonts/RozanovaHUM-Bold.otf"); }
+@font-face { font-family: "Rozanova HUM"; font-weight: 900; src: url("fonts/RozanovaHUM-Black.otf"); }
+@font-face { font-family: "Sancreek"; src: url("fonts/Sancreek-Regular.woff2"); }
+
+body { margin: 0; background: var(--parchment); }
+
+/* Everything is laid out on the designers' 1080x1920 artboard, then scaled to fit the screen (see stage.js). */
+#stage { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; transform: translate(-50%, -50%) scale(var(--scale, 1));
+  background: var(--background) center / cover; font-family: "Rozanova HUM", sans-serif; }
+
+/* Text that shrinks to fit its box (fitText in stage.js). */
+.fit { white-space: nowrap; }
+.fit > span { display: inline-block; }
+
+.title { position: absolute; inset: 0; pointer-events: none; }
+.title .main { font-family: Sancreek; fill: var(--ink); }
+.title .sub { font-weight: 400; letter-spacing: .41em; fill: var(--ink); }
+.title .rule { stroke: var(--ink); }

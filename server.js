@@ -13,7 +13,7 @@ const TYPES = {
   ".woff2": "font/woff2", ".otf": "font/otf", ".ttf": "font/ttf",
 };
 const ID = /^[0-9a-f]{32}$/; // 16 random bytes from the Plinth's crypto.getRandomValues()
-const NAME = /^[A-Z0-9 ]{1,12}$/; // what the Plinth keyboard can type
+const NAME = /^[A-Z0-9 ]{1,10}$/; // what the Plinth keyboard can type (MAX_NAME in plinth-machine.js)
 const MAX_HUNDREDTHS = 24 * 60 * 60 * 100; // rejects garbage; not a ride time cap
 
 // Longest Ride first; on a tie the earlier save wins (sort is stable, so equal timestamps keep save order).
@@ -89,7 +89,7 @@ export function start({
           latestId = entry.id;
           commit(rank([...entries, entry]));
         }
-        return send(res, created ? 201 : 200, { entry, position: entries.indexOf(entry) + 1 });
+        return send(res, created ? 201 : 200, { entry, position: entries.indexOf(entry) + 1, total: entries.length });
       }
 
       // Staff: every route below needs the X-Staff-Pin header.

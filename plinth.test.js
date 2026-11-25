@@ -32,7 +32,7 @@ function rig(save = async () => ({ position: 1 })) {
 }
 
 test("times a Ride, saves it and shows the Position", async () => {
-  const { plinth, tick, advance, type, saves } = rig(async () => ({ position: 4 }));
+  const { plinth, tick, advance, type, saves } = rig(async () => ({ position: 4, total: 37 }));
   plinth.start();
   tick(12_345);
   plinth.stop();
@@ -41,7 +41,7 @@ test("times a Ride, saves it and shows the Position", async () => {
   plinth.submit();
   await flush();
   assert.deepEqual(saves, [{ id: ID, name: "TEX", hundredths: 1234 }]);
-  assert.deepEqual(plinth.state, { screen: "placed", name: "TEX", hundredths: 1234, position: 4 });
+  assert.deepEqual(plinth.state, { screen: "placed", name: "TEX", hundredths: 1234, position: 4, total: 37 });
   await advance(PLACED_MS);
   assert.equal(plinth.state.screen, "ready");
 });
@@ -62,10 +62,10 @@ test("the keyboard only builds names the server accepts", () => {
   plinth.start(); tick(1000); plinth.stop();
   type(" WILD  BILL!b");
   assert.equal(plinth.state.name, "WILD BILL");
-  type(" 22 99");
-  assert.equal(plinth.state.name, "WILD BILL 22"); // 12-character cap
+  type("2299");
+  assert.equal(plinth.state.name, "WILD BILL2"); // 10-character cap
   plinth.key("BACK");
-  assert.equal(plinth.state.name, "WILD BILL 2");
+  assert.equal(plinth.state.name, "WILD BILL");
   for (let i = 0; i < 20; i++) plinth.key("BACK");
   plinth.submit(); // blank names can't be saved
   assert.equal(plinth.state.screen, "naming");
@@ -94,7 +94,7 @@ test("Cancel discards a Ride while riding or naming", () => {
 test("keeps retrying with the same id until the server answers", async () => {
   const { plinth, tick, advance, type, saves } = rig(async (_, attempt) => {
     if (attempt < 3) throw new Error("network down");
-    return { position: 2 };
+    return { position: 2, total: 9 };
   });
   plinth.start(); tick(5000); plinth.stop(); type("TEX ");
   plinth.submit();
@@ -103,7 +103,7 @@ test("keeps retrying with the same id until the server answers", async () => {
   assert.equal(plinth.state.retrying, true);
   await advance(RETRY_MS);
   await advance(RETRY_MS);
-  assert.deepEqual(plinth.state, { screen: "placed", name: "TEX", hundredths: 500, position: 2 });
+  assert.deepEqual(plinth.state, { screen: "placed", name: "TEX", hundredths: 500, position: 2, total: 9 });
   assert.deepEqual(saves.map(s => s.id), [ID, ID, ID]);
   assert.ok(saves.every(s => s.name === "TEX")); // trailing space trimmed
 });

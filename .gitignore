@@ -2,8 +2,9 @@
 DesignReference/
 # throwaway prototypes live on prototype/* branches, never on master
 prototype/
-# licensed font: never commit (team licence, local use only)
+# licensed font: never commit (team licence, local use only). Copy the .otf files into public/fonts/ on each machine.
 RozanovaHUM/
+public/fonts/RozanovaHUM-*
 # local settings such as STAFF_PIN: never commit
 .env
 # live Entries and reset backups from the running server

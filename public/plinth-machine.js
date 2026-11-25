@@ -1,6 +1,6 @@
 // The Plinth's flow, kept free of the DOM so it can be tested with a fake clock and a fake server.
 // Screens: ready → riding → naming → saving → placed → ready.
-export const MAX_NAME = 12;
+export const MAX_NAME = 10; // the longest name fits every Leaderboard plank at 85% size or more, so names never need to scroll
 export const DEBOUNCE_MS = 800; // a double tap can't start and instantly stop a Ride
 export const IDLE_MS = 60_000; // naming left alone this long discards the Ride
 export const RETRY_MS = 2_000; // gap between save attempts while the server can't be reached
@@ -30,8 +30,8 @@ export function createPlinth({ save, onChange, now = () => performance.now(), ne
   async function attemptSave() {
     const { id, name, hundredths } = state;
     try {
-      const { position } = await save({ id, name, hundredths });
-      set({ screen: "placed", name, hundredths, position });
+      const { position, total } = await save({ id, name, hundredths });
+      set({ screen: "placed", name, hundredths, position, total });
       after(PLACED_MS, toReady);
     } catch (err) {
       if (err.rejected) { // the server refused it, so retrying would never succeed

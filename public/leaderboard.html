@@ -5,63 +5,114 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bronco Leaderboard</title>
 <link rel="stylesheet" href="kiosk.css">
+<link rel="stylesheet" href="theme.css">
 <style>
-  /* SKELETON: live data only. The look comes from wayfinder/04-leaderboard-look.md */
-  body { margin: 0; min-height: 100dvh; box-sizing: border-box; padding: 4vmin; display: flex; flex-direction: column; align-items: center;
-    background: #223942; color: #fff; font: 600 clamp(16px, 3vmin, 40px)/1.2 system-ui, sans-serif; overflow: hidden; }
-  h1 { margin: 0 0 3vmin; font-size: 1.8em; letter-spacing: .06em; text-align: center; }
-  ol { list-style: none; margin: 0; padding: 0; width: min(100%, 120vmin); display: flex; flex-direction: column; gap: 1.2vmin; }
-  li { display: grid; grid-template-columns: 2.6em 1fr auto; align-items: center; gap: 1em; padding: 1.4vmin 2.4vmin; border-radius: 1vmin; background: rgba(0,0,0,.25); }
-  li:nth-child(-n+3) { font-size: 1.3em; }
-  li.empty { display: block; text-align: center; opacity: .7; }
-  .pos { color: #00f0fa; }
-  .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tm { font-variant-numeric: tabular-nums; }
-  @keyframes glow { 50% { box-shadow: 0 0 3vmin .6vmin rgba(0,240,250,.8); } }
-  li.new { outline: .4vmin solid #00f0fa; animation: glow 1.6s ease-in-out infinite; }
-  #status { position: fixed; right: 2vmin; bottom: 1.5vmin; font-size: .6em; opacity: .7; }
+  /* Every plank and each of its parts is its own element so each can be animated later.
+     Positions come from art/layout.js, in artboard pixels; parts are placed relative to their plank. */
+  .plank { position: absolute; }
+  .plank > * { position: absolute; }
+  .wood { left: -2px; top: -2px; width: calc(100% + 4px); height: calc(100% + 4px); } /* the SVGs carry a 2px margin */
+  .nail { border-radius: 50%; background: #a6a6a6; }
+  .star img { position: absolute; left: -2px; top: -2px; width: calc(100% + 4px); height: calc(100% + 4px); }
+  .number { position: absolute; left: 0; right: 0; top: 66%; text-align: center; line-height: 1; font-weight: 700;
+    transform: translateY(calc(var(--baseline-700) * -1em)); }
+  .name, .time { line-height: 1; font-weight: 900; white-space: nowrap; transform: translateY(calc(var(--baseline-900) * -1em)); }
+  .name { color: var(--name); }
+  .time { color: var(--time); }
+
+  /* A newly saved Entry's plank glows. */
+  .plank.new .wood { animation: glow 1.6s ease-in-out infinite; }
+  @keyframes glow { 50% { filter: drop-shadow(0 0 6px rgba(var(--glow), .95)) drop-shadow(0 0 22px rgba(var(--glow), .9)); } }
+
+  #status { position: absolute; left: 0; right: 0; bottom: 40px; text-align: center; font-size: 28px; font-weight: 700; color: var(--ink); }
 </style>
 </head>
 <body>
-  <h1>BUCKIN' BRONCO LEADERBOARD</h1>
-  <ol id="board"></ol>
+<div id="stage">
+  <svg class="title" viewBox="0 0 1080 1920" aria-label="Buckin' Bronco Leaderboard"></svg>
+  <div id="board"></div>
   <p id="status" role="status"></p>
+</div>
+<script src="art/layout.js"></script>
 <script src="kiosk.js"></script>
+<script src="stage.js"></script>
 <script>
-  const HIGHLIGHT_MS = 15_000; // how long a just-saved Entry stays marked
+  const HIGHLIGHT_MS = 15_000; // how long a just-saved Entry's plank glows
   const $ = id => document.getElementById(id);
-  let board = { top: [] }, seenLatest, highlightId = null, highlightTimer;
+  const px = n => n + "px";
+  const place = (el, x, y, w, h) => Object.assign(el.style, { left: px(x), top: px(y), width: w == null ? "" : px(w), height: h == null ? "" : px(h) });
+  const el = (tag, cls, parent) => { const e = document.createElement(tag); e.className = cls; parent.append(e); return e; };
 
+  // The title, as live text on the design's own coordinates.
+  const [main, sub] = LAYOUT.title;
+  $("stage").querySelector(".title").innerHTML =
+    `<text class="main" x="${main.x}" y="${main.y}" font-size="${main.size}">BUCKIN’ BRONCO</text>` +
+    `<text class="sub" x="${sub.x}" y="${sub.y}" font-size="${sub.size}">LEADERBOARD</text>` + titleRules();
+
+  // One plank per Position, built once; updates only change what is written on it.
+  const planks = LAYOUT.slots.map((slot, i) => {
+    const plank = el("div", "plank", $("board"));
+    plank.dataset.position = i + 1;
+    place(plank, slot.plank.x, slot.plank.y, slot.plank.w, slot.plank.h);
+    const wood = el("img", "wood", plank);
+    wood.src = `art/plank-${i + 1}.svg`;
+    wood.alt = "";
+    for (const n of slot.nails) place(el("i", "nail", plank), n.x - n.r, n.y - n.r, 2 * n.r, 2 * n.r);
+    const star = el("div", "star", plank);
+    place(star, slot.star.x, slot.star.y, slot.star.w, slot.star.h);
+    el("img", "", star).src = `art/star-${slot.star.kind}.svg`;
+    const number = el("span", "number", star);
+    number.textContent = i + 1;
+    Object.assign(number.style, { fontSize: px(slot.number.size), color: slot.number.fill });
+    const name = el("div", "name fit", plank);
+    // the name may use the plank up to just before the time
+    place(name, slot.name.x, slot.name.y, slot.time.x - slot.name.x - 16);
+    name.style.fontSize = px(slot.name.size);
+    el("span", "", name);
+    const time = el("div", "time", plank);
+    place(time, slot.time.x, slot.time.y);
+    time.style.fontSize = px(slot.time.size);
+    return { plank, name, time, size: slot.name.size };
+  });
+
+  let board = { top: [] }, seenLatest, highlightId = null, highlightTimer;
   function render() {
-    $("board").replaceChildren(...(board.top.length ? board.top.map(e => {
-      const li = document.createElement("li");
-      if (e.id === highlightId) li.className = "new";
-      for (const [cls, text] of [["pos", e.position], ["nm", e.name], ["tm", (e.hundredths / 100).toFixed(2) + "s"]]) {
-        const span = document.createElement("span");
-        span.className = cls;
-        span.textContent = text;
-        li.append(span);
+    planks.forEach((p, i) => {
+      const entry = board.top[i];
+      const text = entry ? entry.name : "";
+      if (p.name.firstChild.textContent !== text) {
+        p.name.firstChild.textContent = text;
+        fitText(p.name, p.size);
       }
-      return li;
-    }) : [Object.assign(document.createElement("li"), { className: "empty", textContent: "No rides yet. Be the first!" })]));
+      p.time.textContent = entry ? (entry.hundredths / 100).toFixed(2) + "s" : "";
+      p.plank.classList.toggle("new", !!entry && entry.id === highlightId);
+    });
   }
 
-  // EventSource reconnects by itself and the server re-sends the whole board on connect.
-  const events = new EventSource("/api/events");
-  events.onopen = () => { $("status").textContent = ""; };
-  events.onerror = () => { $("status").textContent = "Reconnecting to the server…"; };
-  events.onmessage = e => {
-    board = JSON.parse(e.data);
-    // Mark an Entry saved since this page started listening (not whatever was latest when it loaded).
-    if (seenLatest !== undefined && board.latestId && board.latestId !== seenLatest) {
-      highlightId = board.latestId;
-      clearTimeout(highlightTimer);
-      highlightTimer = setTimeout(() => { highlightId = null; render(); }, HIGHLIGHT_MS);
-    }
-    seenLatest = board.latestId;
-    render();
-  };
-  render();
+  function connect() {
+    // EventSource reconnects by itself and the server re-sends the whole board on connect.
+    const events = new EventSource("/api/events");
+    events.onopen = () => { $("status").textContent = ""; };
+    events.onerror = () => { $("status").textContent = "Reconnecting to the server…"; };
+    events.onmessage = e => {
+      board = JSON.parse(e.data);
+      // Mark an Entry saved since this page started listening (not whatever was latest when it loaded).
+      if (seenLatest !== undefined && board.latestId && board.latestId !== seenLatest) {
+        highlightId = board.latestId;
+        clearTimeout(highlightTimer);
+        highlightTimer = setTimeout(() => { highlightId = null; render(); }, HIGHLIGHT_MS);
+      }
+      seenLatest = board.latestId;
+      render();
+    };
+  }
+
+  // Text is placed on the design's baselines, which needs the real fonts' metrics, so wait for them.
+  Promise.all(["700 57px 'Rozanova HUM'", "900 43px 'Rozanova HUM'", "400 43px 'Rozanova HUM'", "95px Sancreek"].map(f => document.fonts.load(f)))
+    .then(() => {
+      for (const w of [700, 900]) $("stage").style.setProperty(`--baseline-${w}`, baselineEm(`${w} 100px 'Rozanova HUM'`));
+      connect();
+    });
 </script>
 </body>
 </html>

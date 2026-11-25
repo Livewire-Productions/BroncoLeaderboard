@@ -33,7 +33,7 @@ Built as [server.js](../server.js): Node 24 with no dependencies. Start it with 
 - `GET /api/events` is the same board as server-sent events: once on connect, then after every change.
 - `POST /api/entries` takes `{ id, name, hundredths }`:
   - `id` is 32 hex characters, from 16 random bytes.
-  - `name` must match `^[A-Z0-9 ]{1,12}$` after trimming.
+  - `name` must match `^[A-Z0-9 ]{1,10}$` after trimming (the limit was 12 until 25 Nov).
   - `hundredths` is an integer from 1 to 24 h.
   - It returns `{ entry, position }`: status 201 when the Entry is new, 200 when a retry repeats an `id`.
 - Any other `GET` serves a file from `public/`, which `../` can't escape.

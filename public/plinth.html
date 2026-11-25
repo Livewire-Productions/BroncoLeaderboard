@@ -5,73 +5,125 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bronco Plinth</title>
 <link rel="stylesheet" href="kiosk.css">
+<link rel="stylesheet" href="theme.css">
 <style>
-  /* SKELETON: the working flow only. The look comes from wayfinder/05-plinth-look-and-flow.md */
-  body { margin: 0; height: 100dvh; display: grid; background: #223942; color: #fff; font: 600 clamp(16px, 2.8vmin, 30px)/1.2 system-ui, sans-serif; }
-  section { display: none; flex-direction: column; align-items: center; justify-content: center; gap: 2vmin; padding: 3vmin; text-align: center; }
+  /* The Plinth on the designers' 1080x1920 artboard, in the approved Leaderboard style (wayfinder/05-plinth-look-and-flow.md).
+     Each screen is a <section>; body[data-screen] shows one. Positions are artboard pixels. */
+  section { position: absolute; inset: 0; display: none; }
   body[data-screen="ready"] #ready, body[data-screen="riding"] #riding, body[data-screen="naming"] #naming,
-  body[data-screen="saving"] #saving, body[data-screen="placed"] #placed { display: flex; }
-  h1, p { margin: 0; }
-  button { font: inherit; border: 0; border-radius: 1.6vmin; background: #00f0fa; color: #0b1a1f; cursor: pointer; }
-  button:disabled { opacity: .35; }
-  .big { width: min(62vmin, 86vw); aspect-ratio: 1; border-radius: 50%; font-size: 11vmin; }
-  #stop { background: #ff4d4d; color: #fff; }
-  .small { padding: 2vmin 4vmin; background: transparent; color: #fff; border: 2px solid rgba(255,255,255,.5); }
-  .clock { font-size: 14vmin; font-variant-numeric: tabular-nums; }
-  .name { min-width: 60vmin; min-height: 1.25em; font-size: 7vmin; letter-spacing: .08em; border-bottom: .5vmin solid #00f0fa; }
-  .hint { opacity: .7; }
-  .err { color: #ffd27a; }
-  .err:empty { display: none; }
-  #naming .clock { font-size: 8vmin; } /* small enough that the keyboard fits a landscape tablet */
-  .keys { display: grid; grid-template-columns: repeat(10, 1fr); gap: 1.2vmin; width: min(100%, 110vmin); }
-  .keys button { padding: 2vmin 0; font-size: 4.2vmin; }
-  .keys .space { grid-column: span 3; }
-  .actions { display: flex; gap: 3vmin; }
-  #save { padding: 2.4vmin 10vmin; font-size: 5vmin; }
-  .placed { font-size: 9vmin; color: #00f0fa; }
+  body[data-screen="saving"] #saving, body[data-screen="placed"] #placed { display: block; }
+  section > * { position: absolute; }
+
+  button { border: 0; padding: 0; margin: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+  button:active { transform: translateY(4px); } /* feedback for a press, since there's no hover on touch */
+  button:disabled { opacity: .45; }
+
+  .panel > * { position: absolute; }
+  .wood { left: 0; top: 0; width: 100%; height: 100%; }
+  .nail { width: 12.6px; height: 12.6px; border-radius: 50%; background: #a6a6a6; }
+  .label { inset: 0; display: flex; align-items: center; justify-content: center; gap: 18px; line-height: 1; font-weight: 900; color: var(--name); white-space: nowrap; }
+  .label > span, .star > span, .ink { transform: translateY(.1em); } /* centres capitals: the font's baseline sits low in its line box */
+  .gold { color: var(--time); }
+
+  .star { display: grid; place-items: center; }
+  .star img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 10px 10px rgba(35,22,15,.35)); }
+  .star > span { position: relative; font-weight: 900; line-height: 1; }
+  button.star:active { transform: scale(.97); }
+
+  .ink { left: 0; right: 0; text-align: center; color: var(--ink); line-height: 1; font-weight: 900;
+    text-shadow: 0 0 8px #f6dcb0, 0 0 16px #f6dcb0; } /* a parchment halo keeps ink text clear of the drawings behind it */
+  .spaced { font-weight: 400; letter-spacing: .3em; padding-left: .3em; } /* padding balances the trailing letter-space */
+
+  #name { width: 828px; display: flex; justify-content: center; } /* the plank minus its nails: room for fitText */
+  .caret { display: inline-block; width: 6px; height: .78em; margin-left: 8px; background: var(--name); vertical-align: -.02em; }
+  .key { border-radius: 6px; background-repeat: no-repeat; filter: drop-shadow(0 5px 4px rgba(35,22,15,.4)); }
+  #placed-name { width: 440px; text-align: left; }
 </style>
 </head>
 <body data-screen="ready">
-  <section id="ready">
-    <h1>BUCKIN' BRONCO</h1>
-    <button id="start" class="big">START</button>
-    <p class="hint">Tap START as the ride begins</p>
-  </section>
-
-  <section id="riding">
-    <div id="clock" class="clock">0.00</div>
-    <button id="stop" class="big">STOP</button>
-    <button id="cancel-ride" class="small">Cancel ride</button>
-  </section>
-
-  <section id="naming">
-    <div id="ride-time" class="clock"></div>
-    <p>Enter the rider's name</p>
-    <div id="name" class="name"></div>
-    <p id="count" class="hint"></p>
-    <p id="err" class="err" role="alert"></p>
-    <div id="keys" class="keys"></div>
-    <div class="actions">
-      <button id="cancel-name" class="small">Cancel</button>
-      <button id="save">SAVE</button>
-    </div>
-  </section>
-
-  <section id="saving">
-    <p id="saving-msg">Saving…</p>
-  </section>
-
-  <section id="placed">
-    <p id="placed-name"></p>
-    <div id="placed-time" class="clock"></div>
-    <p id="placed-pos" class="placed"></p>
-    <button id="done" class="small">Next rider</button>
-  </section>
-
+<div id="stage">
+  <svg class="title" viewBox="0 0 1080 1920" aria-label="Buckin' Bronco Ride Timer"></svg>
+  <section id="ready"></section>
+  <section id="riding"></section>
+  <section id="naming"></section>
+  <section id="saving"></section>
+  <section id="placed"></section>
+</div>
+<script src="art/layout.js"></script>
 <script src="kiosk.js"></script>
+<script src="stage.js"></script>
 <script type="module">
   import { createPlinth, formatTime, MAX_NAME } from "./plinth-machine.js";
   const $ = id => document.getElementById(id);
+  const box = (x, y, w, h) => `left:${x}px; top:${y}px; width:${w}px; height:${h}px;`;
+  const cx = w => (1080 - w) / 2;
+  const STAR_RATIO = 160.73 / 142.53; // the star art's height to width
+
+  // A plank (from the Leaderboard art) with a pair of nails at each end; inner is centred on it.
+  const plank = (n, x, y, w, h, inner, { id = "", tag = "div", labelStyle = "" } = {}) =>
+    `<${tag} class="panel" ${id ? `id="${id}"` : ""} style="${box(x, y, w, h)}">
+      <img class="wood" src="art/plank-${n}.svg" alt="">
+      ${[[30, .2], [30, .72], [w - 43, .2], [w - 43, .72]].map(([nx, ny]) => `<i class="nail" style="left:${nx}px; top:${Math.round(h * ny)}px"></i>`).join("")}
+      <span class="label" style="${labelStyle}">${inner}</span></${tag}>`;
+  const star = (kind, x, y, w, inner, { id = "", tag = "div" } = {}) =>
+    `<${tag} class="star" ${id ? `id="${id}"` : ""} style="${box(x, y, w, w * STAR_RATIO)}"><img src="art/star-${kind}.svg" alt="">${inner}</${tag}>`;
+  const ink = (y, size, text, { id = "", cls = "" } = {}) =>
+    `<div class="ink ${cls}" ${id ? `id="${id}"` : ""} style="top:${y}px; font-size:${size}px">${text}</div>`;
+  const text = (size, content, { id = "", cls = "" } = {}) => `<span class="${cls}" ${id ? `id="${id}"` : ""} style="font-size:${size}px">${content}</span>`;
+
+  // Keyboard keys are offcuts of the real planks, each showing a different stretch of grain.
+  function keyboard(top) {
+    const rows = [[..."1234567890"], [..."QWERTYUIOP"], [..."ASDFGHJKL", "BACK"], [..."ZXCVBNM", " "]];
+    const W = 86, H = 110, GAP = 12, left = cx(10 * W + 9 * GAP);
+    let html = "", k = 0;
+    rows.forEach((row, r) => {
+      let col = 0;
+      for (const key of row) {
+        const cols = key === " " ? 3 : 1, w = cols * W + (cols - 1) * GAP;
+        const n = 4 + (k % 7), offset = 40 + ((k * 137) % 620); k++;
+        const label = key === " " ? text(32, "SPACE", { cls: "spaced" }) : text(46, key === "BACK" ? "⌫" : key);
+        html += `<button class="panel key" data-key="${key}" ${key === "BACK" ? 'aria-label="Backspace"' : ""}
+          style="${box(left + col * (W + GAP), top + r * (H + 20), w, H)} background-image:url(art/plank-${n}.svg);
+          background-size: 846.5px ${H + 4}px; background-position: -${offset}px -2px"><span class="label">${label}</span></button>`;
+        col += cols;
+      }
+    });
+    return html;
+  }
+
+  const [main, sub] = LAYOUT.title;
+  // the subtitle is centred between the design's rules, plus half a trailing letter-space
+  document.querySelector(".title").innerHTML =
+    `<text class="main" x="${main.x}" y="${main.y}" font-size="${main.size}">BUCKIN’ BRONCO</text>
+     <text class="sub" x="549" y="${sub.y}" font-size="${sub.size}" text-anchor="middle">RIDE TIMER</text>` + titleRules();
+  // START and STOP share one size and place, so STOP appears exactly where START was tapped.
+  const BIG_STAR = [cx(760), 500, 760];
+  $("ready").innerHTML =
+    ink(380, 36, "TAP START AS THE RIDE BEGINS", { cls: "spaced" }) +
+    star("white", ...BIG_STAR, `<span style="font-size:118px; color:var(--ink)">START</span>`, { id: "start", tag: "button" });
+  $("riding").innerHTML =
+    plank(1, cx(760), 300, 760, 170, text(140, "0.00s", { id: "clock", cls: "gold" })) +
+    star("black", ...BIG_STAR, `<span style="font-size:118px; color:#fff">STOP</span>`, { id: "stop", tag: "button" }) +
+    plank(4, cx(420), 1440, 420, 110, text(38, "CANCEL RIDE"), { id: "cancel-ride", tag: "button" });
+  $("naming").innerHTML =
+    plank(4, cx(420), 330, 420, 110, text(72, "", { id: "ride-time", cls: "gold" })) +
+    ink(490, 46, "ENTER THE RIDER’S NAME") +
+    plank(1, cx(968), 560, 968, 150, `<span id="name" class="fit"><span><span id="name-text"></span><i class="caret"></i></span></span>
+      <span id="count" style="position:absolute; font-size:26px; right:70px; bottom:22px; opacity:.85"></span>`) +
+    ink(724, 30, "", { id: "err" }) +
+    keyboard(770) +
+    plank(4, 56, 1320, 320, 130, text(40, "CANCEL"), { id: "cancel-name", tag: "button" }) +
+    plank(1, 400, 1310, 624, 150, text(72, "SAVE", { cls: "gold" }), { id: "save", tag: "button" });
+  $("saving").innerHTML =
+    ink(860, 80, "SAVING…") +
+    ink(970, 34, "", { id: "saving-msg", cls: "spaced" });
+  $("placed").innerHTML =
+    ink(390, 80, "YOU PLACED") +
+    star("black", cx(420), 500, 420, `<span id="placed-number"></span>`, { id: "placed-star" }) +
+    plank(4, cx(860), 1040, 860, 120,
+      `<span id="placed-name" class="fit"><span></span></span>` + text(58, "", { id: "placed-time", cls: "gold" }), { labelStyle: "justify-content: space-between; padding: 0 90px" }) +
+    ink(1210, 34, "", { id: "placed-total", cls: "spaced" }) +
+    plank(4, cx(460), 1300, 460, 120, text(42, "NEXT RIDER"), { id: "done", tag: "button" });
 
   async function save(entry) {
     const res = await fetch("/api/entries", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(entry) });
@@ -87,38 +139,36 @@
     if (s.screen === "riding") requestAnimationFrame(tick);
     if (s.screen === "naming") {
       $("ride-time").textContent = formatTime(s.hundredths) + "s";
-      $("name").textContent = s.name;
+      $("name-text").textContent = s.name;
+      fitText($("name"), 78);
       $("count").textContent = `${s.name.length} / ${MAX_NAME}`;
       $("err").textContent = s.error ?? "";
       $("save").disabled = !s.name.trim();
     }
-    if (s.screen === "saving") $("saving-msg").textContent = s.retrying ? "Can't reach the server, retrying…" : "Saving…";
+    if (s.screen === "saving") $("saving-msg").textContent = s.retrying ? "CAN’T REACH THE SERVER · RETRYING" : "";
     if (s.screen === "placed") {
-      $("placed-name").textContent = s.name;
+      const top3 = s.position <= 3;
+      $("placed-star").querySelector("img").src = `art/star-${top3 ? "white" : "black"}.svg`;
+      Object.assign($("placed-number").style, {
+        color: top3 ? LAYOUT.slots[s.position - 1].number.fill : "#fff", // gold, silver and bronze, as on the Leaderboard
+        fontSize: [210, 170, 120][Math.min(String(s.position).length, 3) - 1] + "px",
+      });
+      $("placed-number").textContent = s.position;
+      $("placed-name").firstChild.textContent = s.name;
+      fitText($("placed-name"), 54);
       $("placed-time").textContent = formatTime(s.hundredths) + "s";
-      $("placed-pos").textContent = `You placed #${s.position}`;
+      $("placed-total").textContent = `OUT OF ${s.total} ${s.total === 1 ? "RIDE" : "RIDES"}`;
     }
   }
   function tick() {
     const s = plinth.state;
     if (s.screen !== "riding") return;
-    $("clock").textContent = formatTime(Math.floor((performance.now() - s.startedAt) / 10));
+    $("clock").textContent = formatTime(Math.floor((performance.now() - s.startedAt) / 10)) + "s";
     requestAnimationFrame(tick);
   }
 
-  // The on-screen keyboard: QWERTY rows, backspace after row 3, a wide space after row 4.
-  for (const [row, extra] of [["1234567890"], ["QWERTYUIOP"], ["ASDFGHJKL", ["BACK", "⌫"]], ["ZXCVBNM", [" ", "SPACE"]]]) {
-    for (const [key, label] of [...[...row].map(k => [k, k]), ...(extra ? [extra] : [])]) {
-      const b = document.createElement("button");
-      b.textContent = label;
-      if (key === " ") b.className = "space";
-      if (key === "BACK") b.setAttribute("aria-label", "Backspace");
-      b.addEventListener("pointerdown", () => plinth.key(key));
-      $("keys").append(b);
-    }
-  }
-
-  // pointerdown, not click: START/STOP register on touch, not on release.
+  // pointerdown, not click: keys, START and STOP register on touch, not on release.
+  for (const b of document.querySelectorAll(".key")) b.addEventListener("pointerdown", () => plinth.key(b.dataset.key));
   $("start").addEventListener("pointerdown", () => plinth.start());
   $("stop").addEventListener("pointerdown", () => plinth.stop());
   $("cancel-ride").addEventListener("click", () => plinth.cancel());
@@ -134,7 +184,9 @@
     else if (e.key.length === 1) plinth.key(e.key.toUpperCase());
   });
 
-  render(plinth.state);
+  // Names are fitted to their planks, which needs the real fonts' metrics, so wait for them.
+  Promise.all(["900 78px 'Rozanova HUM'", "400 34px 'Rozanova HUM'", "95px Sancreek"].map(f => document.fonts.load(f)))
+    .then(() => render(plinth.state));
 </script>
 </body>
 </html>
