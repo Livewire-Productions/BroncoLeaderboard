@@ -200,7 +200,7 @@
   });
 
   // Names are fitted to their planks, which needs the real fonts' metrics, so wait for them.
-  Promise.all(["900 78px 'Rozanova HUM'", "400 34px 'Rozanova HUM'", "95px Sancreek", "104px Rye"].map(f => document.fonts.load(f)))
+  fontsReady(["900 78px 'Rozanova HUM'", "400 34px 'Rozanova HUM'", "95px Sancreek", "104px Rye"])
     .then(() => render(plinth.state));
 </script>
 </body>

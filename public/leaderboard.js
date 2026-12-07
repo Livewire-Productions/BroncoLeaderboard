@@ -315,7 +315,7 @@
   }
 
   // Text is placed on the design's baselines, which needs the real fonts' metrics, so wait for them.
-  Promise.all(["900 43px 'Rozanova HUM'", "400 43px 'Rozanova HUM'", "95px Sancreek"].map(f => document.fonts.load(f)))
+  fontsReady(["900 43px 'Rozanova HUM'", "400 43px 'Rozanova HUM'", "95px Sancreek"])
     .then(() => {
       $("stage").style.setProperty("--baseline-900", baselineEm("900 100px 'Rozanova HUM'"));
       $("stage").style.setProperty("--baseline-number", baselineEm("100px Sancreek"));
