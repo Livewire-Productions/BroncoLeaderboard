@@ -30,9 +30,12 @@ Rebuild the bare live Leaderboard from [Build a bare Leaderboard page wired to l
 - **Long names:**
   - Text sits on the design's own baselines, worked out from the real font's metrics once it loads.
   - A long name shrinks to fit (`fitText` in `stage.js`). With names capped at 10 characters, the worst case is about 84 %, so nothing needs to scroll (user, 25 Nov).
-- **Glow:** the wood of a new Entry's plank glows warm gold for 15 s.
+- **Glow:** a new Entry's plank pulses with a three-layer cream halo, the names' colour brightened (`--glow` in `theme.css`). After 15 s, or when a newer ride takes the highlight, it fades out from wherever its pulse has got to instead of snapping off. History: warm gold was too faint against the parchment, and grey was rejected (user, 26 Nov).
 - **Empty board:** shows all 10 planks with their stars and numbers, and no names.
 - **Reconnecting:** a small ink "Reconnecting to the server…" note shows while the live connection is down.
+
+### Star numbers (user, 26 Nov)
+The star numbers are now Sancreek instead of the design's Rozanova HUM Bold, since the look has moved away from the company branding. The Leaderboard sets each number's baseline from Sancreek's own metrics. The Plinth's Placed star and the Staff badges centre their digits with a 0.03 em nudge, measured for Sancreek; Rozanova needed 0.115 em.
 
 ### Change to the artwork (user, 25 Nov)
 The approved planks have small triangular notches cut into their dark bottom edges, and the user asked for them to go. The extraction tool now draws a strip of each plank's darkest brown along its bottom edge, behind the plank. That fills the notches and leaves the grain and the shaped ends as designed. Re-running the tool keeps the change.

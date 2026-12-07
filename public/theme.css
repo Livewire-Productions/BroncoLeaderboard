@@ -8,13 +8,14 @@
   --name: #f7e7d7;       /* names on the planks */
   --time: #fbce83;       /* times on the planks */
   --parchment: #e7b57c;  /* fills any space around the artwork on screens that aren't 9:16 */
-  --glow: 251, 206, 131; /* a new Entry's plank glows in the time colour */
+  --glow: 255, 246, 228; /* a new Entry's plank glows in the names' cream, brightened: gold vanished against the parchment */
 }
 
 @font-face { font-family: "Rozanova HUM"; font-weight: 400; src: url("fonts/RozanovaHUM-Regular.otf"); }
 @font-face { font-family: "Rozanova HUM"; font-weight: 700; src: url("fonts/RozanovaHUM-Bold.otf"); }
 @font-face { font-family: "Rozanova HUM"; font-weight: 900; src: url("fonts/RozanovaHUM-Black.otf"); }
 @font-face { font-family: "Sancreek"; src: url("fonts/Sancreek-Regular.woff2"); }
+@font-face { font-family: "Rye"; src: url("fonts/Rye-Regular.ttf"); } /* OFL, unmodified (its name is reserved) */
 
 body { margin: 0; background: var(--parchment); }
 

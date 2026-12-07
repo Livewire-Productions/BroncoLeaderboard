@@ -99,7 +99,7 @@ The design team's approved artwork is `DesignReference/SVGs/LiveWire_CowboyChris
 The look is the approved design above, and the user settled the open points on 25 Nov:
 - **Background:** V2-01 (brown ink) is the default. One switch line changes it to V2-02 (white chalk), so the user can compare them now and then.
 - **Long names:** names are capped at 10 characters and shrink to fit their plank. The user dropped the scrolling (25 Nov). The widest possible 10-character names shrink to about 84 % at worst (measured: "WWWWWWWWWW" 49.0 px, "MMMMMMMMMM" 48.6 px on a 58 px plank), so they stay legible from across the room. The first plan was a 12-character cap, an 80 % floor, then scrolling.
-- **A new Entry:** its plank glows warm gold for 15 s.
+- **A new Entry:** its plank glows for 15 s, then fades out. Gold barely showed against the parchment, and the user rejected grey (26 Nov). It's now the names' cream, brightened: picked from amber, lantern, ember and cream by comparing them at peak brightness.
 - **Built for animation:** every plank must be its own element that can be moved. So must every part of a plank (wood, each nail, star, number, name, time), so each can be animated on its own. Animations themselves come later and are planned with the user.
 
 Fonts are already settled in [Which fonts can we bundle for offline use?](01-fonts.md): Rozanova HUM Black for names, times and titles, and DM Sans Regular for everything else.

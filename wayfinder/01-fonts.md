@@ -47,3 +47,5 @@ Found after the research ran: `RozanovaHUM/` (the full family, Regular included)
   - The research flagged the Desktop licence's no-embedding clause; the team accepted that.
   - Keep the Rozanova files out of any public repo.
 - The "BUCKIN' BRONCO" wordmark keeps its design-pack faces (Rye/Sancreek).
+- **Rye on the Plinth's START / STOP badge (user, 26 Nov):** bundled unmodified as `public/fonts/Rye-Regular.ttf` with `OFL-Rye.txt`, from the google/fonts repo, as the research advised. "Rye" is a reserved font name, so it must never be subset or renamed.
+- **Star numbers in Sancreek (user, 26 Nov):** the numbers on the sheriff stars use Sancreek, the title's serif, on all three pages, replacing Rozanova HUM Bold. They were compared on the real board against Rye, Ultra, Alfa Slab One and Abril Fatface; renders are in `prototype/serif-numbers/`.

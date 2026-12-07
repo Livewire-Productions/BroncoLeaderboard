@@ -19,6 +19,7 @@ Apply the round 2 design from [How should the Plinth look and flow?](05-plinth-l
 ### Screens
 - **Ready:** the ink hint above a white-star START.
 - **Riding:** a live clock on a plank above a black-star STOP, then CANCEL RIDE.
+- **Badge details (user, 26 Nov):** START and STOP carry the bars and small stars of the sheriff's badge drawn in the background: three small stars arched over a round-ended bar, the word, a matching bar, and three more stars arched below. They're ink on the white START star and white on the black STOP star. They're drawn in the star art's own units, so they stay locked to it at any size.<br>Then spread out to fill the badge (user, 26 Nov): the bars are wider and further from the word, and the bigger stars reach up and down into the star's arms. The word is now **Rye**, the Western wood-type face of a sheriff's badge, at 104 px, centred with a 0.02 em nudge measured for its capitals.
 - **One star position:** START and STOP share a size and position, 760 px wide at y=500, so the star doesn't jump when a ride starts and STOP lands exactly where START was tapped (user, 25 Nov). This was measured in Edge: both have the box [160, 500, 760, 857].
 - **Naming:**
   - The name sits on a long plank with a caret and a count, and shrinks to fit (`fitText`, now shared with the Leaderboard in `stage.js`).

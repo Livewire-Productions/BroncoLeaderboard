@@ -59,12 +59,17 @@ Both pages running offline on the event machine and ready for a dry run at the v
 - [How should the Plinth look and flow?](05-plinth-look-and-flow.md): round 2 is adopted. It has a white-star START, a black-star STOP, plank panels and buttons, plank-offcut keys, a "RIDE TIMER" subtitle, and "OUT OF N RIDES" on the Placed screen.
 - [Theme the Plinth with the approved style](11-plinth-theme.md): `/plinth.html` now carries that design over the unchanged flow. The server returns the ride total, and the title rules are drawn live.
 - [Theme the staff page](12-staff-theme.md): `/staff.html` is in the same parchment-and-plank look, still a scrolling phone page. Names wrap and are never cut off.
+- [Animate every move on the Leaderboard](13-leaderboard-animations.md): planks now belong to Riders.
+  - A new ride's plank flies up wonky, gets nailed in with dust puffs, and its star spins.
+  - Overtaken planks flip past each other, and 11th tumbles off the bottom.
+  - Staff deletes pry planks off; a reset cascades.
+  - Everything is randomised, and updates queue so each one plays.
 - [Build the working Plinth flow, unstyled](08-plinth-skeleton.md): `/plinth.html` runs Ready → Riding → Naming → Saving → Placed. The flow logic lives in `plinth-machine.js` and is tested. Rides are debounced, a Ride left unnamed for 60 s is discarded, and saves retry with the same `id` until they get through.
 - [Build a bare Leaderboard page wired to live updates](09-leaderboard-skeleton.md): `/leaderboard.html` shows the top 10 live over SSE. It marks the newest Entry using the board's `latestId` and reconnects by itself.
 
 ## Not yet specified
 
-- **Animations and effects:** planned with the user once the Leaderboard and Plinth base designs are ready. Every plank part can already be animated on its own. One open question for that discussion: should an Entry's plank travel with it when its Position changes, or stay with the Position?
+- **Plinth animations:** the Leaderboard and Staff page are animated, but the Plinth's screen changes still cut instantly. Its animations haven't been specified yet.
 - **Landscape Plinth:** the Plinth is a portrait artboard scaled to fit. On a landscape tablet the keyboard would be too small to tap comfortably. This needs its own layout if the Plinth turns out to be a landscape screen, which depends on which device the Plinth will be.
 - **Event-machine setup:** booting straight into both pages on the right screens, keeping the screens awake, and a dry-run checklist. The recipe is in [How do we lock each screen into its page, fullscreen and touch-safe?](02-screen-lockdown.md). This graduates once the pages exist; the build will include a hardware check of that ticket's "Verify on hardware" list.
 - **The tablet route, if chosen:** which device, and how it finds the server on the network (address shown on the PC, a QR code, or something else).

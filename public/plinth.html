@@ -27,8 +27,13 @@
 
   .star { display: grid; place-items: center; }
   .star img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 10px 10px rgba(35,22,15,.35)); }
+  .star .badge { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* START / STOP in Rye, the Western wood-type face of a sheriff's badge; its capitals need a smaller nudge to centre */
+  .star > .badge-word { font-family: Rye; font-weight: 400; font-size: 104px; transform: translateY(.02em); }
   .star > span { position: relative; font-weight: 900; line-height: 1; }
   button.star:active { transform: scale(.97); }
+  /* star numbers are serif, as on the Leaderboard; Sancreek's digits need a smaller nudge to centre */
+  #placed-number { font-family: Sancreek; font-weight: 400; transform: translateY(.03em); }
 
   .ink { left: 0; right: 0; text-align: center; color: var(--ink); line-height: 1; font-weight: 900;
     text-shadow: 0 0 8px #f6dcb0, 0 0 16px #f6dcb0; } /* a parchment halo keeps ink text clear of the drawings behind it */
@@ -96,14 +101,24 @@
   document.querySelector(".title").innerHTML =
     `<text class="main" x="${main.x}" y="${main.y}" font-size="${main.size}">BUCKIN’ BRONCO</text>
      <text class="sub" x="549" y="${sub.y}" font-size="${sub.size}" text-anchor="middle">RIDE TIMER</text>` + titleRules();
+  // The bars and little stars of the sheriff's badge drawn in the background, around START/STOP. Drawn in the star
+  // art's own units (its viewBox, centred on the star), so they stay locked to it at any size.
+  const tiny = (x, y, r, turn) => `<polygon transform="translate(${x} ${y}) rotate(${turn})" points="${
+    Array.from({ length: 10 }, (_, k) => { const a = (k * 36 - 90) * Math.PI / 180, d = k % 2 ? r * .45 : r; return `${(d * Math.cos(a)).toFixed(2)},${(d * Math.sin(a)).toFixed(2)}`; }).join(" ")}"/>`;
+  // Spread to fill the badge: bars well clear of the word, stars well clear of the bars, the middle star reaching up
+  // (and down) into the star's arms.
+  const badge = colour => `<svg class="badge" viewBox="-71.265 -80.365 142.53 160.73" aria-hidden="true" fill="${colour}">
+    <rect x="-44" y="-16.6" width="88" height="3" rx="1.5"/><rect x="-44" y="13.6" width="88" height="3" rx="1.5"/>
+    ${[[-16, -29, -10], [0, -32, 0], [16, -29, 10]].map(([x, y, t]) => tiny(x, y, 6.5, t) + tiny(x, -y, 6.5, -t)).join("")}</svg>`;
+
   // START and STOP share one size and place, so STOP appears exactly where START was tapped.
   const BIG_STAR = [cx(760), 500, 760];
   $("ready").innerHTML =
     ink(380, 36, "TAP START AS THE RIDE BEGINS", { cls: "spaced" }) +
-    star("white", ...BIG_STAR, `<span style="font-size:118px; color:var(--ink)">START</span>`, { id: "start", tag: "button" });
+    star("white", ...BIG_STAR, `${badge("#23160f")}<span class="badge-word" style="color:var(--ink)">START</span>`, { id: "start", tag: "button" });
   $("riding").innerHTML =
     plank(1, cx(760), 300, 760, 170, text(140, "0.00s", { id: "clock", cls: "gold" })) +
-    star("black", ...BIG_STAR, `<span style="font-size:118px; color:#fff">STOP</span>`, { id: "stop", tag: "button" }) +
+    star("black", ...BIG_STAR, `${badge("#fff")}<span class="badge-word" style="color:#fff">STOP</span>`, { id: "stop", tag: "button" }) +
     plank(4, cx(420), 1440, 420, 110, text(38, "CANCEL RIDE"), { id: "cancel-ride", tag: "button" });
   $("naming").innerHTML =
     plank(4, cx(420), 330, 420, 110, text(72, "", { id: "ride-time", cls: "gold" })) +
@@ -185,7 +200,7 @@
   });
 
   // Names are fitted to their planks, which needs the real fonts' metrics, so wait for them.
-  Promise.all(["900 78px 'Rozanova HUM'", "400 34px 'Rozanova HUM'", "95px Sancreek"].map(f => document.fonts.load(f)))
+  Promise.all(["900 78px 'Rozanova HUM'", "400 34px 'Rozanova HUM'", "95px Sancreek", "104px Rye"].map(f => document.fonts.load(f)))
     .then(() => render(plinth.state));
 </script>
 </body>

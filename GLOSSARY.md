@@ -33,7 +33,7 @@ The big display showing the top 10 Entries.
 _Avoid_: Scoreboard, board, display
 
 **Plank**:
-The wooden board on the Leaderboard for one Position. It carries that Position's sheriff star and number, and the name and time of the Entry holding it.
+The wooden board on the Leaderboard carrying one Entry's name and time. It travels with its Entry as the Entry's Position changes, and shows that Position on its sheriff star.
 _Avoid_: Position card, row, tile, slot
 
 **Plinth**:

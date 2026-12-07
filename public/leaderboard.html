@@ -7,22 +7,30 @@
 <link rel="stylesheet" href="kiosk.css">
 <link rel="stylesheet" href="theme.css">
 <style>
-  /* Every plank and each of its parts is its own element so each can be animated later.
+  /* One plank per Entry; it and each of its parts is its own element so each can be animated (leaderboard.js).
      Positions come from art/layout.js, in artboard pixels; parts are placed relative to their plank. */
-  .plank { position: absolute; }
+  #stage { overflow: hidden; } /* planks fly in from, and fall off, the bottom edge */
+  #board { position: absolute; inset: 0; perspective: 1800px; }
+  .plank { position: absolute; will-change: transform; }
   .plank > * { position: absolute; }
   .wood { left: -2px; top: -2px; width: calc(100% + 4px); height: calc(100% + 4px); } /* the SVGs carry a 2px margin */
   .nail { border-radius: 50%; background: #a6a6a6; }
-  .star img { position: absolute; left: -2px; top: -2px; width: calc(100% + 4px); height: calc(100% + 4px); }
-  .number { position: absolute; left: 0; right: 0; top: 66%; text-align: center; line-height: 1; font-weight: 700;
-    transform: translateY(calc(var(--baseline-700) * -1em)); }
+  .star.loose { position: absolute; z-index: 7; } /* a star pinged off its plank flies above everything (leaderboard.js) */
+  .star img { position: absolute; left: -2px; top: -2px; width: calc(100% + 4px); height: calc(100% + 4px); will-change: transform; }
+  .number { position: absolute; left: 0; right: 0; top: 66%; text-align: center; line-height: 1; font-family: Sancreek; font-weight: 400;
+    transform: translateY(calc(var(--baseline-number) * -1em)); } /* serif numbers (user, 26 Nov), baseline where the design's sit */
   .name, .time { line-height: 1; font-weight: 900; white-space: nowrap; transform: translateY(calc(var(--baseline-900) * -1em)); }
   .name { color: var(--name); }
   .time { color: var(--time); }
+  .dust { border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgba(246,232,210,.95) 0 35%, rgba(222,196,160,.7) 60%, transparent 72%); }
+  /* landing dust: large soft blobs of kicked-up dirt with no hard core, so overlapping ones read as a cloud; darker than
+     the cream new-ride glow so the two don't merge */
+  .dust.dirt { background: radial-gradient(circle, rgba(168,140,112,.75) 0, rgba(150,124,98,.45) 35%, rgba(140,116,92,.15) 55%, transparent 70%); }
 
   /* A newly saved Entry's plank glows. */
   .plank.new .wood { animation: glow 1.6s ease-in-out infinite; }
-  @keyframes glow { 50% { filter: drop-shadow(0 0 6px rgba(var(--glow), .95)) drop-shadow(0 0 22px rgba(var(--glow), .9)); } }
+  @keyframes glow { 50% { filter: drop-shadow(0 0 6px rgba(var(--glow), 1)) drop-shadow(0 0 18px rgba(var(--glow), 1)) drop-shadow(0 0 34px rgba(var(--glow), .85)); } }
 
   #status { position: absolute; left: 0; right: 0; bottom: 40px; text-align: center; font-size: 28px; font-weight: 700; color: var(--ink); }
 </style>
@@ -36,83 +44,6 @@
 <script src="art/layout.js"></script>
 <script src="kiosk.js"></script>
 <script src="stage.js"></script>
-<script>
-  const HIGHLIGHT_MS = 15_000; // how long a just-saved Entry's plank glows
-  const $ = id => document.getElementById(id);
-  const px = n => n + "px";
-  const place = (el, x, y, w, h) => Object.assign(el.style, { left: px(x), top: px(y), width: w == null ? "" : px(w), height: h == null ? "" : px(h) });
-  const el = (tag, cls, parent) => { const e = document.createElement(tag); e.className = cls; parent.append(e); return e; };
-
-  // The title, as live text on the design's own coordinates.
-  const [main, sub] = LAYOUT.title;
-  $("stage").querySelector(".title").innerHTML =
-    `<text class="main" x="${main.x}" y="${main.y}" font-size="${main.size}">BUCKIN’ BRONCO</text>` +
-    `<text class="sub" x="${sub.x}" y="${sub.y}" font-size="${sub.size}">LEADERBOARD</text>` + titleRules();
-
-  // One plank per Position, built once; updates only change what is written on it.
-  const planks = LAYOUT.slots.map((slot, i) => {
-    const plank = el("div", "plank", $("board"));
-    plank.dataset.position = i + 1;
-    place(plank, slot.plank.x, slot.plank.y, slot.plank.w, slot.plank.h);
-    const wood = el("img", "wood", plank);
-    wood.src = `art/plank-${i + 1}.svg`;
-    wood.alt = "";
-    for (const n of slot.nails) place(el("i", "nail", plank), n.x - n.r, n.y - n.r, 2 * n.r, 2 * n.r);
-    const star = el("div", "star", plank);
-    place(star, slot.star.x, slot.star.y, slot.star.w, slot.star.h);
-    el("img", "", star).src = `art/star-${slot.star.kind}.svg`;
-    const number = el("span", "number", star);
-    number.textContent = i + 1;
-    Object.assign(number.style, { fontSize: px(slot.number.size), color: slot.number.fill });
-    const name = el("div", "name fit", plank);
-    // the name may use the plank up to just before the time
-    place(name, slot.name.x, slot.name.y, slot.time.x - slot.name.x - 16);
-    name.style.fontSize = px(slot.name.size);
-    el("span", "", name);
-    const time = el("div", "time", plank);
-    place(time, slot.time.x, slot.time.y);
-    time.style.fontSize = px(slot.time.size);
-    return { plank, name, time, size: slot.name.size };
-  });
-
-  let board = { top: [] }, seenLatest, highlightId = null, highlightTimer;
-  function render() {
-    planks.forEach((p, i) => {
-      const entry = board.top[i];
-      const text = entry ? entry.name : "";
-      if (p.name.firstChild.textContent !== text) {
-        p.name.firstChild.textContent = text;
-        fitText(p.name, p.size);
-      }
-      p.time.textContent = entry ? (entry.hundredths / 100).toFixed(2) + "s" : "";
-      p.plank.classList.toggle("new", !!entry && entry.id === highlightId);
-    });
-  }
-
-  function connect() {
-    // EventSource reconnects by itself and the server re-sends the whole board on connect.
-    const events = new EventSource("/api/events");
-    events.onopen = () => { $("status").textContent = ""; };
-    events.onerror = () => { $("status").textContent = "Reconnecting to the server…"; };
-    events.onmessage = e => {
-      board = JSON.parse(e.data);
-      // Mark an Entry saved since this page started listening (not whatever was latest when it loaded).
-      if (seenLatest !== undefined && board.latestId && board.latestId !== seenLatest) {
-        highlightId = board.latestId;
-        clearTimeout(highlightTimer);
-        highlightTimer = setTimeout(() => { highlightId = null; render(); }, HIGHLIGHT_MS);
-      }
-      seenLatest = board.latestId;
-      render();
-    };
-  }
-
-  // Text is placed on the design's baselines, which needs the real fonts' metrics, so wait for them.
-  Promise.all(["700 57px 'Rozanova HUM'", "900 43px 'Rozanova HUM'", "400 43px 'Rozanova HUM'", "95px Sancreek"].map(f => document.fonts.load(f)))
-    .then(() => {
-      for (const w of [700, 900]) $("stage").style.setProperty(`--baseline-${w}`, baselineEm(`${w} 100px 'Rozanova HUM'`));
-      connect();
-    });
-</script>
+<script src="leaderboard.js"></script>
 </body>
 </html>
