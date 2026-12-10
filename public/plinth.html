@@ -9,7 +9,10 @@
 <style>
   /* The Plinth on a landscape 1920x1080 artboard, in the approved Leaderboard style (wayfinder/05-plinth-look-and-flow.md).
      Each screen is a <section>; body[data-screen] shows one. Positions are artboard pixels. */
-  #stage { width: 1920px; height: 1080px; } /* the portrait background art is cropped to its middle band */
+  #stage { width: 1920px; height: 1080px; background: none; }
+  /* The art covers the whole window, not just the 16:9 stage, so a window that isn't exactly 16:9 (browser bars,
+     an odd screen) has no plain parchment bands at its sides. */
+  body { background: var(--background) center / cover; }
   section { position: absolute; inset: 0; display: none; }
   body[data-screen="ready"] #ready, body[data-screen="riding"] #riding, body[data-screen="naming"] #naming,
   body[data-screen="saving"] #saving, body[data-screen="placed"] #placed { display: block; }
