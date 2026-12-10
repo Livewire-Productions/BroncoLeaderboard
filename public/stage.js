@@ -1,6 +1,7 @@
-// Scales the 1080x1920 #stage to fit the screen. Shared by the pages built on the designers' artboard.
+// Scales #stage to fit the screen, at whatever size its CSS gives it: 1080x1920 for the Leaderboard, 1920x1080 for
+// the Plinth. Shared by the pages built on an artboard.
 const stageEl = document.getElementById("stage");
-const fitStage = () => stageEl.style.setProperty("--scale", Math.min(innerWidth / 1080, innerHeight / 1920));
+const fitStage = () => stageEl.style.setProperty("--scale", Math.min(innerWidth / stageEl.offsetWidth, innerHeight / stageEl.offsetHeight));
 addEventListener("resize", fitStage);
 fitStage();
 

@@ -7,8 +7,9 @@
 <link rel="stylesheet" href="kiosk.css">
 <link rel="stylesheet" href="theme.css">
 <style>
-  /* The Plinth on the designers' 1080x1920 artboard, in the approved Leaderboard style (wayfinder/05-plinth-look-and-flow.md).
+  /* The Plinth on a landscape 1920x1080 artboard, in the approved Leaderboard style (wayfinder/05-plinth-look-and-flow.md).
      Each screen is a <section>; body[data-screen] shows one. Positions are artboard pixels. */
+  #stage { width: 1920px; height: 1080px; } /* the portrait background art is cropped to its middle band */
   section { position: absolute; inset: 0; display: none; }
   body[data-screen="ready"] #ready, body[data-screen="riding"] #riding, body[data-screen="naming"] #naming,
   body[data-screen="saving"] #saving, body[data-screen="placed"] #placed { display: block; }
@@ -29,7 +30,7 @@
   .star img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 10px 10px rgba(35,22,15,.35)); }
   .star .badge { position: absolute; inset: 0; width: 100%; height: 100%; }
   /* START / STOP in Rye, the Western wood-type face of a sheriff's badge; its capitals need a smaller nudge to centre */
-  .star > .badge-word { font-family: Rye; font-weight: 400; font-size: 104px; transform: translateY(.02em); }
+  .star > .badge-word { font-family: Rye; font-weight: 400; font-size: 90px; transform: translateY(.02em); }
   .star > span { position: relative; font-weight: 900; line-height: 1; }
   button.star:active { transform: scale(.97); }
   /* star numbers are serif, as on the Leaderboard; Sancreek's digits need a smaller nudge to centre */
@@ -39,7 +40,7 @@
     text-shadow: 0 0 8px #f6dcb0, 0 0 16px #f6dcb0; } /* a parchment halo keeps ink text clear of the drawings behind it */
   .spaced { font-weight: 400; letter-spacing: .3em; padding-left: .3em; } /* padding balances the trailing letter-space */
 
-  #name { width: 828px; display: flex; justify-content: center; } /* the plank minus its nails: room for fitText */
+  #name { width: 920px; display: flex; justify-content: center; } /* the plank minus its nails: room for fitText */
   .caret { display: inline-block; width: 6px; height: .78em; margin-left: 8px; background: var(--name); vertical-align: -.02em; }
   .key { border-radius: 6px; background-repeat: no-repeat; filter: drop-shadow(0 5px 4px rgba(35,22,15,.4)); }
   #placed-name { width: 440px; text-align: left; }
@@ -47,7 +48,7 @@
 </head>
 <body data-screen="ready">
 <div id="stage">
-  <svg class="title" viewBox="0 0 1080 1920" aria-label="Buckin' Bronco Ride Timer"></svg>
+  <svg class="title" viewBox="0 0 1920 1080" aria-label="Buckin' Bronco Ride Timer"></svg>
   <section id="ready"></section>
   <section id="riding"></section>
   <section id="naming"></section>
@@ -61,7 +62,7 @@
   import { createPlinth, formatTime, MAX_NAME } from "./plinth-machine.js";
   const $ = id => document.getElementById(id);
   const box = (x, y, w, h) => `left:${x}px; top:${y}px; width:${w}px; height:${h}px;`;
-  const cx = w => (1080 - w) / 2;
+  const cx = w => (1920 - w) / 2;
   const STAR_RATIO = 160.73 / 142.53; // the star art's height to width
 
   // A plank (from the Leaderboard art) with a pair of nails at each end; inner is centred on it.
@@ -79,17 +80,17 @@
   // Keyboard keys are offcuts of the real planks, each showing a different stretch of grain.
   function keyboard(top) {
     const rows = [[..."1234567890"], [..."QWERTYUIOP"], [..."ASDFGHJKL", "BACK"], [..."ZXCVBNM", " "]];
-    const W = 86, H = 110, GAP = 12, left = cx(10 * W + 9 * GAP);
+    const W = 166, H = 118, GAP = 14, left = cx(10 * W + 9 * GAP); // the full width of the screen: big targets
     let html = "", k = 0;
     rows.forEach((row, r) => {
       let col = 0;
       for (const key of row) {
         const cols = key === " " ? 3 : 1, w = cols * W + (cols - 1) * GAP;
         const n = 4 + (k % 7), offset = 40 + ((k * 137) % 620); k++;
-        const label = key === " " ? text(32, "SPACE", { cls: "spaced" }) : text(46, key === "BACK" ? "⌫" : key);
+        const label = key === " " ? text(38, "SPACE", { cls: "spaced" }) : text(56, key === "BACK" ? "⌫" : key);
         html += `<button class="panel key" data-key="${key}" ${key === "BACK" ? 'aria-label="Backspace"' : ""}
-          style="${box(left + col * (W + GAP), top + r * (H + 20), w, H)} background-image:url(art/plank-${n}.svg);
-          background-size: 846.5px ${H + 4}px; background-position: -${offset}px -2px"><span class="label">${label}</span></button>`;
+          style="${box(left + col * (W + GAP), top + r * (H + 14), w, H)} background-image:url(art/plank-${n}.svg);
+          background-size: 1400px ${H + 4}px; background-position: -${offset}px -2px"><span class="label">${label}</span></button>`;
         col += cols;
       }
     });
@@ -98,9 +99,10 @@
 
   const [main, sub] = LAYOUT.title;
   // the subtitle is centred between the design's rules, plus half a trailing letter-space
-  document.querySelector(".title").innerHTML =
-    `<text class="main" x="${main.x}" y="${main.y}" font-size="${main.size}">BUCKIN’ BRONCO</text>
-     <text class="sub" x="549" y="${sub.y}" font-size="${sub.size}" text-anchor="middle">RIDE TIMER</text>` + titleRules();
+  // The portrait design's title, moved to the top centre of the landscape artboard.
+  document.querySelector(".title").innerHTML = `<g transform="translate(420 -80)">
+     <text class="main" x="${main.x}" y="${main.y}" font-size="${main.size}">BUCKIN’ BRONCO</text>
+     <text class="sub" x="549" y="${sub.y}" font-size="${sub.size}" text-anchor="middle">RIDE TIMER</text>${titleRules()}</g>`;
   // The bars and little stars of the sheriff's badge drawn in the background, around START/STOP. Drawn in the star
   // art's own units (its viewBox, centred on the star), so they stay locked to it at any size.
   const tiny = (x, y, r, turn) => `<polygon transform="translate(${x} ${y}) rotate(${turn})" points="${
@@ -112,33 +114,35 @@
     ${[[-16, -29, -10], [0, -32, 0], [16, -29, 10]].map(([x, y, t]) => tiny(x, y, 6.5, t) + tiny(x, -y, 6.5, -t)).join("")}</svg>`;
 
   // START and STOP share one size and place, so STOP appears exactly where START was tapped.
-  const BIG_STAR = [cx(760), 500, 760];
+  const BIG_STAR = [cx(660), 285, 660];
   $("ready").innerHTML =
-    ink(380, 36, "TAP START AS THE RIDE BEGINS", { cls: "spaced" }) +
+    ink(222, 36, "TAP START AS THE RIDE BEGINS", { cls: "spaced" }) +
     star("white", ...BIG_STAR, `${badge("#23160f")}<span class="badge-word" style="color:var(--ink)">START</span>`, { id: "start", tag: "button" });
+  // The clock and CANCEL RIDE sit either side of STOP, level with its middle.
   $("riding").innerHTML =
-    plank(1, cx(760), 300, 760, 170, text(140, "0.00s", { id: "clock", cls: "gold" })) +
+    plank(1, 40, 572, 560, 170, text(116, "0.00s", { id: "clock", cls: "gold" })) +
     star("black", ...BIG_STAR, `${badge("#fff")}<span class="badge-word" style="color:#fff">STOP</span>`, { id: "stop", tag: "button" }) +
-    plank(4, cx(420), 1440, 420, 110, text(38, "CANCEL RIDE"), { id: "cancel-ride", tag: "button" });
+    plank(4, 1390, 602, 420, 110, text(38, "CANCEL RIDE"), { id: "cancel-ride", tag: "button" });
+  // CANCEL and SAVE flank the name; the keyboard fills the bottom half, the full width of the screen.
   $("naming").innerHTML =
-    plank(4, cx(420), 330, 420, 110, text(72, "", { id: "ride-time", cls: "gold" })) +
-    ink(490, 46, "ENTER THE RIDER’S NAME") +
-    plank(1, cx(968), 560, 968, 150, `<span id="name" class="fit"><span><span id="name-text"></span><i class="caret"></i></span></span>
-      <span id="count" style="position:absolute; font-size:26px; right:70px; bottom:22px; opacity:.85"></span>`) +
-    ink(724, 30, "", { id: "err" }) +
-    keyboard(770) +
-    plank(4, 56, 1320, 320, 130, text(40, "CANCEL"), { id: "cancel-name", tag: "button" }) +
-    plank(1, 400, 1310, 624, 150, text(72, "SAVE", { cls: "gold" }), { id: "save", tag: "button" });
+    plank(4, cx(340), 195, 340, 90, text(60, "", { id: "ride-time", cls: "gold" })) +
+    ink(298, 40, "ENTER THE RIDER’S NAME") +
+    plank(4, 60, 360, 300, 120, text(40, "CANCEL"), { id: "cancel-name", tag: "button" }) +
+    plank(1, 390, 355, 1060, 130, `<span id="name" class="fit"><span><span id="name-text"></span><i class="caret"></i></span></span>
+      <span id="count" style="position:absolute; font-size:26px; right:70px; bottom:16px; opacity:.85"></span>`) +
+    plank(1, 1480, 355, 380, 130, text(64, "SAVE", { cls: "gold" }), { id: "save", tag: "button" }) +
+    ink(494, 26, "", { id: "err" }) +
+    keyboard(540);
   $("saving").innerHTML =
-    ink(860, 80, "SAVING…") +
-    ink(970, 34, "", { id: "saving-msg", cls: "spaced" });
+    ink(480, 80, "SAVING…") +
+    ink(590, 34, "", { id: "saving-msg", cls: "spaced" });
   $("placed").innerHTML =
-    ink(390, 80, "YOU PLACED") +
-    star("black", cx(420), 500, 420, `<span id="placed-number"></span>`, { id: "placed-star" }) +
-    plank(4, cx(860), 1040, 860, 120,
+    ink(205, 66, "YOU PLACED") +
+    star("black", cx(350), 285, 350, `<span id="placed-number"></span>`, { id: "placed-star" }) +
+    plank(4, cx(860), 700, 860, 120,
       `<span id="placed-name" class="fit"><span></span></span>` + text(58, "", { id: "placed-time", cls: "gold" }), { labelStyle: "justify-content: space-between; padding: 0 90px" }) +
-    ink(1210, 34, "", { id: "placed-total", cls: "spaced" }) +
-    plank(4, cx(460), 1300, 460, 120, text(42, "NEXT RIDER"), { id: "done", tag: "button" });
+    ink(842, 34, "", { id: "placed-total", cls: "spaced" }) +
+    plank(4, cx(460), 905, 460, 120, text(42, "NEXT RIDER"), { id: "done", tag: "button" });
 
   async function save(entry) {
     const res = await fetch("/api/entries", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(entry) });
@@ -166,7 +170,7 @@
       $("placed-star").querySelector("img").src = `art/star-${top3 ? "white" : "black"}.svg`;
       Object.assign($("placed-number").style, {
         color: top3 ? LAYOUT.slots[s.position - 1].number.fill : "#fff", // gold, silver and bronze, as on the Leaderboard
-        fontSize: [210, 170, 120][Math.min(String(s.position).length, 3) - 1] + "px",
+        fontSize: [175, 142, 100][Math.min(String(s.position).length, 3) - 1] + "px",
       });
       $("placed-number").textContent = s.position;
       $("placed-name").firstChild.textContent = s.name;
@@ -200,7 +204,7 @@
   });
 
   // Names are fitted to their planks, which needs the real fonts' metrics, so wait for them.
-  fontsReady(["900 78px 'Rozanova HUM'", "400 34px 'Rozanova HUM'", "95px Sancreek", "104px Rye"])
+  fontsReady(["900 78px 'Rozanova HUM'", "400 34px 'Rozanova HUM'", "95px Sancreek", "90px Rye"])
     .then(() => render(plinth.state));
 </script>
 </body>

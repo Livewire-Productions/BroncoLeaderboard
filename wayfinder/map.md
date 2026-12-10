@@ -70,7 +70,7 @@ Both pages running offline on the event machine and ready for a dry run at the v
 ## Not yet specified
 
 - **Plinth animations:** the Leaderboard and Staff page are animated, but the Plinth's screen changes still cut instantly. Its animations haven't been specified yet.
-- **Landscape Plinth:** the Plinth is a portrait artboard scaled to fit. On a landscape tablet the keyboard would be too small to tap comfortably. This needs its own layout if the Plinth turns out to be a landscape screen, which depends on which device the Plinth will be.
+- **Portrait Plinth:** the Plinth is now a landscape 1920×1080 artboard scaled to fit (user, 10 Dec), with a full-width keyboard. On a portrait screen it's letterboxed and small. The portrait layout is in git history (before 10 Dec) if the Plinth turns out to be a portrait screen. The design team hasn't seen the landscape layout, and it hasn't been tried with real touch.
 - **Event-machine setup:** booting straight into both pages on the right screens, keeping the screens awake, and a dry-run checklist. The recipe is in [How do we lock each screen into its page, fullscreen and touch-safe?](02-screen-lockdown.md). This graduates once the pages exist; the build will include a hardware check of that ticket's "Verify on hardware" list.
 - **The tablet route, if chosen:** which device, and how it finds the server on the network (address shown on the PC, a QR code, or something else).
 
